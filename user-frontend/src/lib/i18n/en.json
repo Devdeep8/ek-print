@@ -1,0 +1,18 @@
+{
+  "common": {
+    "appName": "EK Print",
+    "languageName": "हिंदी"
+  },
+  "login": {
+    "title": "Sign In",
+    "subtitle": "Enter your details to continue",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign In",
+    "submitting": "Signing in…",
+    "error": "Wrong email or password. Please try again."
+  },
+  "header": {
+    "logout": "Log Out"
+  }
+}

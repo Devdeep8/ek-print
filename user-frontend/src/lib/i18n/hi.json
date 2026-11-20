@@ -1,0 +1,18 @@
+{
+  "common": {
+    "appName": "ईके प्रिंट",
+    "languageName": "English"
+  },
+  "login": {
+    "title": "साइन इन करें",
+    "subtitle": "जारी रखने के लिए अपनी पहचान डालें",
+    "email": "ईमेल",
+    "password": "पासवर्ड",
+    "submit": "साइन इन",
+    "submitting": "साइन इन हो रहा है…",
+    "error": "ईमेल या पासवर्ड गलत है। फिर कोशिश करें।"
+  },
+  "header": {
+    "logout": "लॉग आउट"
+  }
+}
