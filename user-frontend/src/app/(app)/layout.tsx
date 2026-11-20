@@ -1,8 +1,9 @@
 "use client";
 
 // src/app/(app)/layout.tsx
-// Shell for every authenticated page: auth guard + header with language
-// toggle and logout. Unauthenticated visitors land on /login.
+// Shell for every authenticated page: auth guard + compact header.
+// Unauthenticated visitors land on /login. Language switching lives in the
+// storefront footer only.
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -22,14 +23,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   // Hold render until the session status is known (no login-page flash)
   if (!hydrated || !authenticated) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-stone-100 text-stone-400">
-        <Loader2 className="size-10 animate-spin" />
+      <div className="flex min-h-dvh items-center justify-center bg-surface text-muted-foreground">
+        <Loader2 className="size-8 animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-dvh bg-stone-100">
+    <div className="min-h-dvh bg-surface">
       <AppHeader />
       {children}
     </div>

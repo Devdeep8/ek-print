@@ -1,18 +1,135 @@
 {
   "common": {
     "appName": "EK Print",
+    "tagline": "Quality Through Technology",
     "languageName": "हिंदी"
   },
+  "nav": {
+    "home": "Home",
+    "stationery": "Stationery",
+    "marketing": "Marketing",
+    "identity": "Identity",
+    "packaging": "Packaging",
+    "labels": "Labels & Stickers",
+    "custom": "Custom Printing",
+    "login": "Sign in"
+  },
   "login": {
-    "title": "Sign In",
-    "subtitle": "Enter your details to continue",
+    "title": "Sign in",
+    "subtitle": "Welcome back. Enter your details to continue.",
     "email": "Email",
     "password": "Password",
-    "submit": "Sign In",
+    "submit": "Sign in",
     "submitting": "Signing in…",
-    "error": "Wrong email or password. Please try again."
+    "error": "Wrong email or password. Please try again.",
+    "forgotPassword": "Forgot password?",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "noAccount": "Don't have an account?",
+    "signupLink": "Create one",
+    "backToStore": "Back to store"
+  },
+  "signup": {
+    "title": "Create your account",
+    "subtitle": "Order faster, track printing and reorder in one click.",
+    "name": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "submit": "Create account",
+    "submitting": "Creating account…",
+    "error": "Could not create your account. Please try again.",
+    "passwordMismatch": "Passwords do not match",
+    "haveAccount": "Already have an account?",
+    "loginLink": "Sign in",
+    "backToStore": "Back to store"
   },
   "header": {
-    "logout": "Log Out"
+    "logout": "Log out",
+    "continueShopping": "Continue shopping"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Namaste, {name}",
+    "subtitle": "Your orders, reorders and account in one place.",
+    "recentOrders": "Recent orders",
+    "noOrders": "No orders yet",
+    "noOrdersHint": "Your print orders will appear here once you place them.",
+    "actionExplore": "Explore products",
+    "actionNew": "Start a new order",
+    "actionOrders": "View orders",
+    "actionTrack": "Track an order",
+    "actionSupport": "Support",
+    "comingSoon": "Orders arrive with the catalog launch."
+  },
+  "home": {
+    "hero": {
+      "title": "Everything you need to print. All in one place.",
+      "subtitle": "Premium custom printing for individuals and businesses — choose your specs, upload your design and order online.",
+      "searchPlaceholder": "What would you like to print today?",
+      "ctaSearch": "Search"
+    },
+    "search": {
+      "suggestion1": "Visiting Cards",
+      "suggestion2": "ID Cards",
+      "suggestion3": "Lanyards",
+      "suggestion4": "Brochures",
+      "suggestion5": "Stickers",
+      "suggestion6": "Packaging"
+    },
+    "categories": {
+      "title": "Popular categories",
+      "subtitle": "Everything a growing business prints"
+    },
+    "featured": {
+      "title": "Bestsellers",
+      "subtitle": "Most-ordered products this month",
+      "from": "from",
+      "customize": "Customise",
+      "viewAll": "View all"
+    },
+    "how": {
+      "title": "How it works",
+      "step1": "Choose your product",
+      "step2": "Customise your specs",
+      "step3": "Upload or create your design",
+      "step4": "Approve & pay",
+      "step5": "We print & deliver"
+    },
+    "business": {
+      "title": "Printing solutions for growing businesses",
+      "subtitle": "From one-time orders to recurring print programs — dedicated support and business pricing for companies of every size.",
+      "cta": "Get a business quote",
+      "point1": "Corporate stationery",
+      "point2": "Employee ID cards",
+      "point3": "Bulk quantities",
+      "point4": "Custom packaging",
+      "point5": "Recurring orders",
+      "point6": "Dedicated account support"
+    },
+    "why": {
+      "title": "Why EK Print?",
+      "item1": "Premium quality",
+      "item2": "Full customisation",
+      "item3": "Transparent pricing",
+      "item4": "Quality checks",
+      "item5": "Reliable delivery",
+      "item6": "Business support"
+    }
+  },
+  "footer": {
+    "tagline": "Online printing for individuals and businesses across India.",
+    "categoriesTitle": "Categories",
+    "supportTitle": "Support",
+    "contactTitle": "Contact",
+    "contactEmail": "hello@ekprint.in",
+    "contactHours": "Mon–Sat, 10am–7pm",
+    "bulkOrders": "Bulk orders & business",
+    "linkFaqs": "FAQs",
+    "linkShipping": "Shipping policy",
+    "linkReturns": "Return & refund policy",
+    "linkPrivacy": "Privacy policy",
+    "linkTerms": "Terms & conditions",
+    "rights": "All rights reserved."
   }
 }

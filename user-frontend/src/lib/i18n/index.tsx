@@ -25,9 +25,10 @@ const DICTIONARIES: Record<Language, Record<string, unknown>> = {
 
 const STORAGE_KEY = "app-language";
 
-// UI defaults to Hindi — the primary audience — and falls back to English
-// for any key missing from a dictionary.
-const DEFAULT_LANGUAGE: Language = "hi";
+// UI defaults to English — modern e-commerce default — and falls back to
+// English for any key missing from a dictionary. हिंदी stays available via
+// the storefront footer toggle (persisted in localStorage).
+const DEFAULT_LANGUAGE: Language = "en";
 
 function lookup(lang: Language, key: string): string | undefined {
   const parts = key.split(".");

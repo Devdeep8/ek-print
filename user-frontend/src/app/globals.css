@@ -15,8 +15,12 @@
   --color-brand: #00a85a;            /* EK Green — primary action */
   --color-brand-dark: #008044;       /* hover / pressed / AA-safe small text */
   --color-brand-tint: #eaf6ef;       /* selected pill, soft fills */
-  --color-accent: #f58634;           /* EK Orange — secondary CTA, offers */
-  --color-accent-tint: #fff3e8;      /* soft orange highlight bg */
+  --color-ek-orange: #f58634;        /* EK Orange — secondary CTA, offers.
+                                       Named ek-orange (not "accent") because
+                                       the shadcn @theme-inline layer below
+                                       owns --color-accent (hover tint) and
+                                       would silently override it. */
+  --color-ek-orange-soft: #fff3e8;   /* soft orange highlight bg */
   --color-forest: #174c37;           /* footer, bands, press-stamp edge */
   --color-forest-tint: #eaf6ef;
 

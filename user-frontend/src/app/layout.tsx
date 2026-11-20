@@ -40,7 +40,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="hi" className={cn("h-full antialiased", poppins.variable, inter.variable, "font-sans")}>
+    <html lang="en" className={cn("h-full antialiased", poppins.variable, inter.variable, "font-sans")}>
       <body className="min-h-full flex flex-col">
         <LanguageProvider>{children}</LanguageProvider>
       </body>
