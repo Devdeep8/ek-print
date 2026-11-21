@@ -39,25 +39,25 @@ Do not run demo seeders in production.
 Before starting the user API, create its restricted runtime database role using the admin PostgreSQL connection:
 
 ```sh
-docker exec -it psc-postgres psql -U postgres -d patidar-stone-crusher-website-db
+docker exec -it ek-print-postgres psql -U postgres -d ek-print-website-db
 ```
 
-At the `psql` prompt, run the following. Replace `patidar_app` if you changed `APP_DB_USERNAME`, and replace `postgres` in the default-privilege statements if you changed `POSTGRES_USER`:
+At the `psql` prompt, run the following. Replace `ek_print_app` if you changed `APP_DB_USERNAME`, and replace `postgres` in the default-privilege statements if you changed `POSTGRES_USER`:
 
 ```sql
-CREATE ROLE patidar_app LOGIN;
-\password patidar_app
-GRANT CONNECT ON DATABASE "patidar-stone-crusher-website-db" TO patidar_app;
-GRANT USAGE ON SCHEMA public TO patidar_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO patidar_app;
-GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO patidar_app;
-GRANT USAGE ON ALL TYPES IN SCHEMA public TO patidar_app;
+CREATE ROLE ek_print_app LOGIN;
+\password ek_print_app
+GRANT CONNECT ON DATABASE "ek-print-website-db" TO ek_print_app;
+GRANT USAGE ON SCHEMA public TO ek_print_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ek_print_app;
+GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO ek_print_app;
+GRANT USAGE ON ALL TYPES IN SCHEMA public TO ek_print_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO patidar_app;
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ek_print_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-  GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO patidar_app;
+  GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO ek_print_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-  GRANT USAGE ON TYPES TO patidar_app;
+  GRANT USAGE ON TYPES TO ek_print_app;
 \q
 ```
 

@@ -2,7 +2,7 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
 # Config — override on the command line when needed, e.g. make psql DB_NAME=other-db
-DB_NAME ?= patidar-stone-crusher-website-db
+DB_NAME ?= ek-print-website-db
 DB_USER ?= postgres
 COMPOSE  = docker compose
 
@@ -99,7 +99,7 @@ migrate-undo: check-docker ## Undo the LAST migration (runs in admin-backend, th
 seed: seed-admin ## Run all seeders (admin-backend owns them)
 
 .PHONY: seed-admin
-seed-admin: check-docker ## Run admin-backend seeders (user login: staff@crusher.com / Staff@123)
+seed-admin: check-docker ## Run admin-backend seeders (super admin login comes from the admin-backend seed (env: ADMIN_SEED_EMAIL))
 	@$(COMPOSE) run --rm admin-backend npm run db:seed
 
 .PHONY: setup-db
