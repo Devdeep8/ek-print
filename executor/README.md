@@ -30,7 +30,7 @@ cp .env.production .env
 
 Replace every `change-me` value in `executor/.env` with strong, unique `POSTGRES_PASSWORD`, `APP_DB_PASSWORD`, and `REDIS_PASSWORD` values. Then open `admin-backend/.env.production` and `user-backend/.env.production` (both are git-ignored) and set real `JWT_LOGIN_SECRET` and `JWT_REFRESH_SECRET` values, and point each backend's `ALLOWED_ORIGIN` at the exact HTTPS origin(s) of the frontend(s) that call it, comma-separated if there is more than one. Keep the real `.env*` files private. `make prod-up` refuses to start while any of these are still placeholder values.
 
-The compose file binds the APIs to `127.0.0.1` only. Configure the host's HTTPS reverse proxy to forward the user API domain to `127.0.0.1:3004` and the admin API domain to `127.0.0.1:3006`. Do not expose the backend ports directly to the internet: authentication cookies are secure in production and API traffic must use HTTPS.
+The compose file binds the APIs to `127.0.0.1` only: `api.ekprint.co.in` forwards to the user API at `127.0.0.1:3008`, and `admin-api.ekprint.co.in` forwards to the admin API at `127.0.0.1:3010`. The host ports are configurable with `USER_BACKEND_HOST_PORT` and `ADMIN_BACKEND_HOST_PORT` in `executor/.env`; if changed, update the matching reverse-proxy upstream. These settings change only the host-side ports; the backends continue listening on container ports 3004 and 3006. Do not expose the backend ports directly to the internet: authentication cookies are secure in production and API traffic must use HTTPS.
 
 ## Start the stack
 
@@ -49,7 +49,7 @@ The user API never connects as the Postgres superuser. `make prod-db-role` (run 
 - `CONNECT` on the database
 - `USAGE` on schema `public`
 - `SELECT, INSERT, UPDATE, DELETE` on all tables — and the same for tables created later by migrations, via default privileges
-- `USAGE, SELECT, UPDATE` on all sequences, and `USAGE` on all types
+- `USAGE, SELECT, UPDATE` on all sequences
 
 The role can read and write application rows but cannot create, alter, or drop schema objects. All migrations and seeders run from `admin-backend` as the `postgres` superuser; `user-backend` keeps only the Sequelize models it uses at runtime.
 

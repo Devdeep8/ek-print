@@ -71,7 +71,7 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in executor/.env}
       PORT: 3004
     ports:
-      - "127.0.0.1:3004:3004"
+      - "127.0.0.1:${USER_BACKEND_HOST_PORT:-3008}:3004"
     depends_on:
       postgres:
         condition: service_healthy
@@ -82,7 +82,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=ek-print-network"
-      - "traefik.http.routers.ek-print-user-api.rule=Host(`ek-print-api.devdeep.dev`)"
+      - "traefik.http.routers.ek-print-user-api.rule=Host(`api.ekprint.co.in`)"
       - "traefik.http.routers.ek-print-user-api.entrypoints=https"
       - "traefik.http.routers.ek-print-user-api.tls=true"
       - "traefik.http.routers.ek-print-user-api.tls.certresolver=letsencrypt"
@@ -106,7 +106,7 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in executor/.env}
       PORT: 3006
     ports:
-      - "127.0.0.1:3006:3006"
+      - "127.0.0.1:${ADMIN_BACKEND_HOST_PORT:-3010}:3006"
     depends_on:
       postgres:
         condition: service_healthy
@@ -117,7 +117,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=ek-print-network"
-      - "traefik.http.routers.ek-print-admin-api.rule=Host(`ek-print-admin-api.devdeep.dev`)"
+      - "traefik.http.routers.ek-print-admin-api.rule=Host(`admin-api.ekprint.co.in`)"
       - "traefik.http.routers.ek-print-admin-api.entrypoints=https"
       - "traefik.http.routers.ek-print-admin-api.tls=true"
       - "traefik.http.routers.ek-print-admin-api.tls.certresolver=letsencrypt"
