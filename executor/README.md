@@ -1,75 +1,57 @@
 # Production deployment
 
-Deploy `user-frontend` and `admin-frontend` as separate Next.js projects on Vercel. Run PostgreSQL, Redis, both backend APIs, and the admin queue worker on the Docker host.
+Deploy `user-frontend` and `admin-frontend` as separate Next.js projects on Vercel. On the Docker host run **only the databases and the backends**: PostgreSQL, Redis, `user-backend`, `admin-backend`, and the admin queue worker. There are no frontend or proxy services in the production compose file, and every container is pinned to an `ek-print-*` name.
+
+> Dev and prod share the `ek-print` compose project, container names, and data volumes. Never run both stacks on the same machine at the same time — prod belongs on the server, dev on your laptop.
+
+All production operations are make targets, run from `executor/`:
+
+| Target | Purpose |
+| --- | --- |
+| `make prod-up` | Build images, start Postgres + Redis, run migrations, ensure the `ek_print_app` role, start both APIs and the worker |
+| `make prod-down` | Stop the stack (data volumes are kept) |
+| `make prod-restart` | Rebuild and restart everything |
+| `make prod-build` | Build the production images without starting them |
+| `make prod-migrate` | Run pending migrations (admin-backend owns the schema) |
+| `make prod-migrate-status` | Show which migrations have run |
+| `make prod-db-role` | (Re-)ensure the restricted `ek_print_app` role and its grants |
+| `make prod-ps` / `make prod-logs` | Container status / follow logs (`make prod-logs s=user-backend`) |
+| `make prod-psql` / `make prod-redis-cli` | Open consoles on the prod databases |
+
+There is intentionally no `prod-seed` or `prod-wipe` target: never seed production with demo data, and dropping production data should stay a deliberate manual act.
 
 ## Configure the backend host
 
-From the repository root, copy the example files and replace every example secret or domain:
+From the `executor/` directory, copy the compose template and fill it in:
 
 ```sh
-cp executor/.env.production.example executor/.env
-cp user-backend/.env.production.example user-backend/.env.production
-cp admin-backend/.env.production.example admin-backend/.env.production
+cp .env.production .env
 ```
 
-Set strong, unique values for `POSTGRES_PASSWORD`, `APP_DB_PASSWORD`, `REDIS_PASSWORD`, `JWT_LOGIN_SECRET`, and `JWT_REFRESH_SECRET`. Set each backend's `ALLOWED_ORIGIN` to the exact HTTPS origin(s) of the frontend(s) that call it, comma-separated if there is more than one. Keep the real `.env` files private; they are ignored by Git.
+Replace every `change-me` value in `executor/.env` with strong, unique `POSTGRES_PASSWORD`, `APP_DB_PASSWORD`, and `REDIS_PASSWORD` values. Then open `admin-backend/.env.production` and `user-backend/.env.production` (both are git-ignored) and set real `JWT_LOGIN_SECRET` and `JWT_REFRESH_SECRET` values, and point each backend's `ALLOWED_ORIGIN` at the exact HTTPS origin(s) of the frontend(s) that call it, comma-separated if there is more than one. Keep the real `.env*` files private. `make prod-up` refuses to start while any of these are still placeholder values.
 
 The compose file binds the APIs to `127.0.0.1` only. Configure the host's HTTPS reverse proxy to forward the user API domain to `127.0.0.1:3004` and the admin API domain to `127.0.0.1:3006`. Do not expose the backend ports directly to the internet: authentication cookies are secure in production and API traffic must use HTTPS.
 
-Start only the database and Redis first, from `executor/`:
+## Start the stack
 
 ```sh
-docker compose -f docker-compose.production.yml up -d postgres redis
+make prod-up
 ```
 
-Run all migrations only from the admin backend after the database is healthy:
+One command does the full bring-up: builds the production images, starts Postgres and Redis, runs all migrations from `admin-backend` (the schema owner), creates or refreshes the restricted `ek_print_app` database role, then starts `ek-print-user-backend`, `ek-print-admin-backend`, and `ek-print-admin-backend-worker`, and prints the container status. The migration step runs in a one-off container that is removed as soon as it finishes.
 
-```sh
-docker compose -f docker-compose.production.yml run --rm admin-backend npm run db:migrate
-```
+PostgreSQL and Redis publish no ports and are reachable only on the private `ek-print-network`; their data lives in the `ek-print-postgres-data` and `ek-print-redis-data` named volumes.
 
-If you intentionally need demo data in a non-production environment, run seeders from admin only:
+## The restricted user-backend role
 
-```sh
-docker compose -f docker-compose.production.yml run --rm admin-backend npm run db:seed
-```
+The user API never connects as the Postgres superuser. `make prod-db-role` (run automatically by `prod-up`) creates the `ek_print_app` login role if it is missing, sets its password from `APP_DB_PASSWORD` in `executor/.env` — the same value the compose file injects into user-backend — and grants it:
 
-Do not run demo seeders in production.
+- `CONNECT` on the database
+- `USAGE` on schema `public`
+- `SELECT, INSERT, UPDATE, DELETE` on all tables — and the same for tables created later by migrations, via default privileges
+- `USAGE, SELECT, UPDATE` on all sequences, and `USAGE` on all types
 
-Before starting the user API, create its restricted runtime database role using the admin PostgreSQL connection:
-
-```sh
-docker exec -it ek-print-postgres psql -U postgres -d ek-print-website-db
-```
-
-At the `psql` prompt, run the following. Replace `ek_print_app` if you changed `APP_DB_USERNAME`, and replace `postgres` in the default-privilege statements if you changed `POSTGRES_USER`:
-
-```sql
-CREATE ROLE ek_print_app LOGIN;
-\password ek_print_app
-GRANT CONNECT ON DATABASE "ek-print-website-db" TO ek_print_app;
-GRANT USAGE ON SCHEMA public TO ek_print_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ek_print_app;
-GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO ek_print_app;
-GRANT USAGE ON ALL TYPES IN SCHEMA public TO ek_print_app;
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ek_print_app;
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-  GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO ek_print_app;
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-  GRANT USAGE ON TYPES TO ek_print_app;
-\q
-```
-
-The `\password` command securely prompts for the same value as `APP_DB_PASSWORD` in `executor/.env`; do not type the password into the SQL statement or shell history. The user-backend role can read and write application rows but cannot create, alter, or drop schema objects.
-
-Then build and start the APIs and worker:
-
-```sh
-docker compose -f docker-compose.production.yml up -d --build
-```
-
-Check service output with `docker compose -f docker-compose.production.yml logs -f`. PostgreSQL and Redis are available only on the private Docker network; their data is stored in named volumes. Admin owns all migrations and seeders; user-backend keeps only the Sequelize models it uses at runtime.
+The role can read and write application rows but cannot create, alter, or drop schema objects. All migrations and seeders run from `admin-backend` as the `postgres` superuser; `user-backend` keeps only the Sequelize models it uses at runtime.
 
 ## Configure Vercel
 
