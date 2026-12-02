@@ -62,6 +62,7 @@ app.use(requestMiddleware);
 
 // JSON body parsing with rawBody support (needed for Stripe webhooks etc.)
 app.use(express.json({
+  limit: '1mb',
   verify: (req, res, buf) => {
     req.rawBody = buf.toString('utf8');
   }

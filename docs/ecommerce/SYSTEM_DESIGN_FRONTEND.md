@@ -15,7 +15,7 @@ Clean, fresh, fast-growing print commerce: white and light-grey surfaces, **EK G
 | Ground | `--color-background` | `#ffffff` | page background |
 | Surface | `--color-surface` | `#f5f7f6` | section bands, table heads, input fills |
 | Card | `--color-card` | `#ffffff` | cards, sheets sit on the light-grey band |
-| **Primary action** | `--color-brand` | `#00a85a` **EK Green** | primary buttons, links, active states, price accents |
+| **Primary action** | `--color-brand` | `#00a859` **EK Green** | primary buttons, links, active states, price accents |
 | Brand hover | `--color-brand-dark` | `#008044` (derived) | hover / pressed — also AA-safe for small white text |
 | Brand tint | `--color-brand-tint` | `#eaf6ef` | selected option pill, success-tinted fills |
 | **Accent** | `--color-accent` | `#f58634` **EK Orange** | secondary buttons (charcoal text), offers, badges, highlights |
@@ -24,12 +24,12 @@ Clean, fresh, fast-growing print commerce: white and light-grey surfaces, **EK G
 | Text primary | `--color-text` | `#252b28` **Charcoal** | headings, body |
 | Text secondary | `--color-text-soft` | `#68736d` | captions, metadata |
 | Border | `--color-border` | `#e3e9e5` | hairlines, input borders |
-| Success | `--color-success` | `#00a85a` | delivered, in-stock (brand green) |
+| Success | `--color-success` | `#00a859` | delivered, in-stock (brand green) |
 | Danger | `--color-danger` | `#dc2626` | errors, destructive |
 | Warning | `--color-warning` | `#f58634` | pending states (accent orange) |
 | Info | `--color-info` | `#0284c7` | neutral notices |
 
-Contrast rules: white on EK Green `#00a85a` is 3.1:1 — **use white text ≥15px semibold on green buttons** (large-text AA), and `--color-brand-dark` `#008044` (5.0:1) wherever small white text is unavoidable · **charcoal on EK Orange** 5.7:1 ✓ (never white on orange) · white on Forest `#174c37` ✓ · charcoal on white/surface ✓.
+Contrast rules: white on EK Green `#00a859` is 3.1:1 — **use white text ≥15px semibold on green buttons** (large-text AA), and `--color-brand-dark` `#008044` (5.0:1) wherever small white text is unavoidable · **charcoal on EK Orange** 5.7:1 ✓ (never white on orange) · white on Forest `#174c37` ✓ · charcoal on white/surface ✓.
 
 ### Typography — Poppins headings, Inter everything else (client spec)
 
@@ -60,7 +60,7 @@ Prices always `Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', ma
 | `--shadow-press` | `4px 4px 0 var(--color-forest)` | primary CTA + selected variant — the stamped edge |
 | focus | `outline: 2px solid var(--color-brand); outline-offset: 2px` | all interactive elements |
 
-Primary button recipe: `bg-brand (#00a85a) text-white rounded-md border-2 border-forest shadow-press` → on hover `translate-x/y(1px)` + `shadow-none` — the "stamp press down" micro-interaction. `--shadow-press` is never used on secondary elements.
+Primary button recipe: `bg-brand (#00a859) text-white rounded-md border-2 border-forest shadow-press` → on hover `translate-x/y(1px)` + `shadow-none` — the "stamp press down" micro-interaction. `--shadow-press` is never used on secondary elements.
 Secondary (accent) button: `bg-accent (#f58634) text-charcoal` — charcoal text, never white.
 
 ### Spacing & motion
@@ -107,7 +107,8 @@ src/
 │   ├── catalog/    ProductCard, CategoryCard, StepConfigurator (§8), TierPriceTable, FilterSidebar,
 │   │               SearchBar (+ suggestions), Breadcrumbs, PriceBreakdown (subtotal + customisation +
 │   │               GST + shipping), DeliveryEstimate (pincode → date range)
-│   ├── artwork/    ArtworkMethodChooser (Upload / Design Online→v2 notice / Design Assistance), ArtworkUploader
+│   ├── artwork/    ArtworkMethodChooser (Upload / Design Online / Design Assistance), ArtworkUploader
+│   ├── editor/     DesignEditorView (Fabric canvas, product print setup, saved projects, SVG/proof export)
 │   ├── cart/       CartDrawer, CartLineItem, PriceSummary, CouponBox
 │   ├── checkout/   AddressForm, AddressCard, ReviewLine
 │   ├── orders/     OrderTracker (status stepper), OrderLine, InvoiceButton
@@ -170,7 +171,7 @@ src/
 | 3 | Printing (single/double side, colour/B&W) | single-select pills |
 | 4 | Finishing (lamination, spot UV, emboss, foiling…) | pills; multi-select where the option group allows |
 | 5 | Quantity — `TierPriceTable` buttons, per-piece price updates live | at least one tier required |
-| 6 | Artwork method — Upload / Design Online (v2 notice → Design Assistance) / Get Design Assistance | from `product.artworkMethods` |
+| 6 | Artwork method — Upload / Design Online editor / Get Design Assistance | Online editor is live; direct upload and order attachment are pending |
 | 7 | Summary — `PriceBreakdown` (product subtotal + customisation charges + GST + shipping) + `DeliveryEstimate` + *Add to Cart* | all amounts server-confirmed |
 
 - Left rail (desktop): image gallery, mockups, uploaded-artwork preview

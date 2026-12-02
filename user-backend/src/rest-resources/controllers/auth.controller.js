@@ -6,6 +6,7 @@ import Errors from '@src/errors/errorCodes.js';
 import { LoginUserService } from '@src/services/auth/loginUser.service.js';
 import { RefreshUserTokenService } from '@src/services/auth/refreshUserToken.service.js';
 import { GetUserProfileService } from '@src/services/auth/getUserProfile.service.js';
+import { RegisterUserService } from '@src/services/auth/registerUser.service.js';
 
 const AUTH_COOKIES = {
   accessToken: 'user_access_token',
@@ -49,6 +50,12 @@ const clearAuthCookies = (res) => {
 };
 
 class AuthController {
+  static async register(req, res, next) {
+    const result = await RegisterUserService.execute({ ...req.body }, req.context);
+    res.status(201);
+    sendResponse({ req, res, next }, result, 'Account created successfully');
+  }
+
   /**
    * POST /api/v1/auth/login
    * Authenticate a user. Tokens are set as httpOnly cookies and

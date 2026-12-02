@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="78" y1="34" x2="724" y2="571" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF3E8"/>
+      <stop offset="1" stop-color="#EAF6EF"/>
+    </linearGradient>
+    <filter id="shadow" x="148" y="107" width="507" height="423" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" rx="32" fill="url(#bg)"/>
+  <circle cx="650" cy="135" r="81" fill="#00A859" fill-opacity=".1"/>
+  <ellipse cx="406" cy="465" rx="206" ry="29" fill="#174C37" fill-opacity=".16" filter="url(#shadow)"/>
+  <g transform="rotate(-7 360 300)">
+    <rect x="210" y="128" width="292" height="354" rx="22" fill="#fff" stroke="#E3E9E5" stroke-width="3"/>
+    <rect x="233" y="153" width="246" height="304" rx="14" fill="#F5F7F6"/>
+    <rect x="256" y="176" width="92" height="92" rx="46" fill="#00A859"/>
+    <path d="M278 224c0-16 13-29 29-29s29 13 29 29" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="307" cy="211" r="9" fill="#fff"/>
+    <rect x="366" y="188" width="88" height="10" rx="5" fill="#252B28"/>
+    <rect x="366" y="208" width="67" height="7" rx="3.5" fill="#AEB8B2"/>
+    <path d="M274 292h150a22 22 0 0 1 22 22v20a22 22 0 0 1-22 22H274a22 22 0 0 1-22-22v-20a22 22 0 0 1 22-22Z" fill="#F58634"/>
+    <rect x="287" y="310" width="118" height="8" rx="4" fill="#252B28"/>
+    <rect x="287" y="326" width="87" height="6" rx="3" fill="#252B28" fill-opacity=".62"/>
+    <path d="M274 379h150a22 22 0 0 1 22 22v11a22 22 0 0 1-22 22H274a22 22 0 0 1-22-22v-11a22 22 0 0 1 22-22Z" fill="#EAF6EF" stroke="#00A859" stroke-width="3"/>
+    <circle cx="289" cy="406" r="10" fill="#00A859"/>
+    <path d="m285 406 3 3 6-7" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="308" y="402" width="94" height="7" rx="3.5" fill="#174C37"/>
+  </g>
+  <g transform="rotate(12 556 323)">
+    <path d="M527 219c15-28 56-28 71 0 8 15 6 35-6 47l-24 25-35-20c-18-10-17-35-6-52Z" fill="#F58634"/>
+    <path d="M572 323c17-27 56-22 68 7 6 16 1 35-13 46l-27 20-31-26c-16-13-9-36 3-47Z" fill="#00A859"/>
+    <path d="M506 380c13-23 47-22 60 1 7 13 6 30-5 41l-20 21-29-17c-15-9-15-32-6-46Z" fill="#174C37"/>
+  </g>
+</svg>

@@ -8,6 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n";
 import { authService } from "@/services/auth.service";
+import { ApiError } from "@/services/api.service";
 import { authStore, useAuthStore } from "@/store/auth.store";
 import { Input } from "@/components/ui/input";
 
@@ -21,6 +22,11 @@ const MIN_PASSWORD_LENGTH = 8;
 const inputClassName =
   "h-10 rounded-md border border-border bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20";
 
+function postAuthPath() {
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next?.startsWith("/") && !next.startsWith("//") ? next : "/products/visiting-cards";
+}
+
 export function SignupView() {
   const { t } = useLanguage();
   const router = useRouter();
@@ -33,9 +39,9 @@ export function SignupView() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // Already signed in -> straight to the dashboard
+  // Already signed in -> open the seeded flagship product.
   useEffect(() => {
-    if (hydrated && authenticated) router.replace("/dashboard");
+    if (hydrated && authenticated) router.replace(postAuthPath());
   }, [hydrated, authenticated, router]);
 
   async function handleSubmit(event: FormEvent) {
@@ -57,9 +63,9 @@ export function SignupView() {
       await authService.register({ name: name.trim(), email: email.trim(), password });
       // Registering sets no session — sign in with the fresh credentials.
       await authStore.login({ email: email.trim(), password });
-      router.replace("/dashboard");
-    } catch {
-      setError(t("signup.error"));
+      router.replace(postAuthPath());
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.message : t("signup.error"));
       setSubmitting(false);
     }
   }

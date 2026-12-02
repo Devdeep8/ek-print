@@ -56,6 +56,9 @@ src/
 │   │   ├── uploadArtwork (multer → storage abstraction, validate type/size, probe dims)
 │   │   ├── getArtwork (signed URL), deleteArtwork
 │   │   └── storage.util (disk now, S3 later — the only file that knows where media lives)
+│   ├── designs/
+│   │   ├── designProject.service (customer-owned saved editor documents)
+│   │   └── cloudinary.service (signed image uploads; metadata in Postgres, bytes in Cloudinary; configure CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET on user-backend)
 │   ├── coupons/               # validateCoupon, applyCouponToCart, removeCouponFromCart
 │   ├── checkout/
 │   │   ├── createOrder (from cart: freeze prices, create razorpay order — transactional)
@@ -96,6 +99,8 @@ Existing tables kept: `users`, `sessions`, `audit_logs`, `admin_users`.
 | `options` | optionGroupId→, code, label, priceDeltaPaise, sortOrder | priceDeltaPaise int |
 | `variants` | productId→, sku, optionComboJson (JSONB {size:'a5',paper:'matte'}), optionComboHash (unique w/ productId), pricePaise, compareAtPaise, weightGrams, isActive, stockStatus (in_stock/made_to_order) | |
 | `price_tiers` | variantId→, minQty, pricePaise | bulk pricing: tier price replaces base from minQty up |
+| `design_projects` | userId→, productId→, name, revision, documentJson | saved editor projects; customer-owned |
+| `design_assets` | userId→, fileName, mimeType, byteSize, sha256, cloudinaryPublicId, url | image bytes stored in Cloudinary; authenticated asset route preserves user ownership |
 | `carts` | userId→ nullable, token (guest uuid, indexed), couponId→ nullable, status active/converted/abandoned | token cookie `ekp_cart` |
 | `cart_items` | cartId→, variantId→, quantity, artworkId→ nullable, notes | unique (cartId, variantId, artworkId) |
 | `artwork_files` | userId→ nullable, cartToken, originalName, storageKey, mimeType, sizeBytes, widthPx, heightPx, status (uploaded/processing/ok/rejected), createdAt | binary never in DB |

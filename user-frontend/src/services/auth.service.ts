@@ -37,10 +37,7 @@ export const authService = {
   /** POST /api/v1/auth/refresh — rotates cookies, returns a fresh token pair */
   refresh: () => apiRequest<LoginResponse>("/api/v1/auth/refresh", { method: "POST" }),
 
-  /**
-   * POST /api/v1/auth/register — the backend endpoint arrives in Phase 2;
-   * until then a 404 surfaces as a normal ApiError failure to the UI.
-   */
+  /** POST /api/v1/auth/register — creates an account without starting a session. */
   register: (payload: RegisterPayload) =>
     apiRequest<Record<string, never>>("/api/v1/auth/register", { method: "POST", body: payload }),
 

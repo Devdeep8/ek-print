@@ -9,6 +9,7 @@ import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { authStore, useAuthStore } from "@/store/auth.store";
+import { ApiError } from "@/services/api.service";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,11 @@ const FIELD_CLASS =
 
 // Field-level "submitted while empty/invalid" outline.
 const FIELD_INVALID_CLASS = "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20";
+
+function postAuthPath() {
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next?.startsWith("/") && !next.startsWith("//") ? next : "/products/visiting-cards";
+}
 
 export function LoginView() {
   const { t } = useLanguage();
@@ -40,9 +46,9 @@ export function LoginView() {
   const emailInvalid = submitAttempted && !isEmailPlausible;
   const passwordInvalid = submitAttempted && password.length === 0;
 
-  // Already signed in -> straight to the dashboard
+  // Already signed in -> open the seeded flagship product.
   useEffect(() => {
-    if (hydrated && authenticated) router.replace("/dashboard");
+    if (hydrated && authenticated) router.replace(postAuthPath());
   }, [hydrated, authenticated, router]);
 
   async function handleSubmit(event: FormEvent) {
@@ -54,9 +60,9 @@ export function LoginView() {
     setSubmitting(true);
     try {
       await authStore.login({ email: email.trim(), password });
-      router.replace("/dashboard");
-    } catch {
-      setError(t("login.error"));
+      router.replace(postAuthPath());
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.message : t("login.error"));
       setSubmitting(false);
     }
   }

@@ -6,7 +6,7 @@ import contextMiddleware from '@src/rest-resources/middlewares/context.middlewar
 import isUserAuthenticated from '@src/rest-resources/middlewares/isUserAuthenticated.middleware.js';
 import rateLimitMiddleware from '@src/rest-resources/middlewares/rateLimit.middleware.js';
 import requestValidationMiddleware from '@src/rest-resources/middlewares/requestValidation.middleware.js';
-import { userLoginSchema } from '@src/json-schemas/auth/auth.schema.js';
+import { userLoginSchema, userRegisterSchema } from '@src/json-schemas/auth/auth.schema.js';
 
 const router = Router();
 
@@ -17,6 +17,20 @@ const loginRateLimit = rateLimitMiddleware({
   keyPrefix: 'rl_user_login',
   errorMessage: 'Too many login attempts. Please try again in a few minutes.'
 });
+const registerRateLimit = rateLimitMiddleware({
+  points: 5,
+  duration: 3600,
+  keyPrefix: 'rl_user_register',
+  errorMessage: 'Too many registration attempts. Please try again later.'
+});
+
+router.post(
+  '/register',
+  registerRateLimit,
+  contextMiddleware(true),
+  requestValidationMiddleware(userRegisterSchema),
+  asyncHandler(AuthController.register)
+);
 
 /**
  * @route   POST /api/v1/auth/login

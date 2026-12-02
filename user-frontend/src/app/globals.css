@@ -4,7 +4,7 @@
 
 /* ==========================================
    DESIGN TOKENS — EK PRINT official brand
-   EK Green #00A85A (action) · EK Orange
+   EK Green #00A859 (action) · EK Orange
    #F58634 (accent) · Forest #174C37 (bands)
    Surface #F5F7F6 · Text #252B28 (charcoal)
    Headings: Poppins · Body/buttons: Inter
@@ -12,7 +12,7 @@
 
 @theme {
   /* Brand */
-  --color-brand: #00a85a;            /* EK Green — primary action */
+  --color-brand: #00a859;            /* EK Green — primary action */
   --color-brand-dark: #008044;       /* hover / pressed / AA-safe small text */
   --color-brand-tint: #eaf6ef;       /* selected pill, soft fills */
   --color-ek-orange: #f58634;        /* EK Orange — secondary CTA, offers.
@@ -31,7 +31,7 @@
   --color-line: #e3e9e5;             /* hairline borders */
 
   /* Functional */
-  --color-success: #00a85a;
+  --color-success: #00a859;
   --color-danger: #dc2626;
   --color-warning: #f58634;
   --color-info: #0284c7;
@@ -59,7 +59,7 @@
 
 :root {
   /* Brand variables for inline styles / legacy helpers */
-  --brand-primary: #00a85a;
+  --brand-primary: #00a859;
   --brand-primary-hover: #008044;
   --brand-accent: #f58634;
   --brand-bg-primary: #ffffff;      /* page background */
@@ -70,7 +70,7 @@
   --brand-text-primary: #252b28;
   --brand-text-secondary: #68736d;
   --brand-text-inverse: #ffffff;
-  --brand-success: #00a85a;
+  --brand-success: #00a859;
   --brand-border: #e3e9e5;
 
   /* Shadcn/ui Theme Variables — Light Mode (RGB triplets) */
@@ -80,7 +80,7 @@
   --card-foreground: 37 43 40;
   --popover: 255 255 255;
   --popover-foreground: 37 43 40;
-  --primary: 0 168 90;              /* EK Green #00A85A */
+  --primary: 0 168 89;              /* EK Green #00A859 */
   --primary-foreground: 255 255 255;
   --secondary: 245 134 52;          /* EK Orange #F58634 */
   --secondary-foreground: 37 43 40; /* charcoal on orange, never white */
@@ -92,17 +92,17 @@
   --destructive-foreground: 255 255 255;
   --border: 227 233 229;            /* #E3E9E5 */
   --input: 227 233 229;
-  --ring: 0 168 90;                 /* focus ring = EK Green */
+  --ring: 0 168 89;                 /* focus ring = EK Green */
   --radius: 0.625rem;
   --sidebar: 255 255 255;
   --sidebar-foreground: 37 43 40;
-  --sidebar-primary: 0 168 90;
+  --sidebar-primary: 0 168 89;
   --sidebar-primary-foreground: 255 255 255;
   --sidebar-accent: 234 246 239;
   --sidebar-accent-foreground: 23 76 55;
   --sidebar-border: 227 233 229;
-  --sidebar-ring: 0 168 90;
-  --chart-1: 0 168 90;
+  --sidebar-ring: 0 168 89;
+  --chart-1: 0 168 89;
   --chart-2: 23 76 55;
   --chart-3: 245 134 52;
   --chart-4: 234 246 239;
@@ -281,7 +281,7 @@ button:focus-visible {
   --card-foreground: 37 43 40;
   --popover: 255 255 255;
   --popover-foreground: 37 43 40;
-  --primary: 0 168 90;
+  --primary: 0 168 89;
   --primary-foreground: 255 255 255;
   --secondary: 245 134 52;
   --secondary-foreground: 37 43 40;
@@ -293,20 +293,20 @@ button:focus-visible {
   --destructive-foreground: 255 255 255;
   --border: 227 233 229;
   --input: 227 233 229;
-  --ring: 0 168 90;
-  --chart-1: var(--chart-1, 0 168 90);
+  --ring: 0 168 89;
+  --chart-1: var(--chart-1, 0 168 89);
   --chart-2: var(--chart-2, 23 76 55);
   --chart-3: var(--chart-3, 245 134 52);
   --chart-4: var(--chart-4, 234 246 239);
   --chart-5: var(--chart-5, 104 115 109);
   --sidebar: 255 255 255;
   --sidebar-foreground: 37 43 40;
-  --sidebar-primary: 0 168 90;
+  --sidebar-primary: 0 168 89;
   --sidebar-primary-foreground: 255 255 255;
   --sidebar-accent: 234 246 239;
   --sidebar-accent-foreground: 23 76 55;
   --sidebar-border: 227 233 229;
-  --sidebar-ring: 0 168 90;
+  --sidebar-ring: 0 168 89;
 }
 
 @layer base {

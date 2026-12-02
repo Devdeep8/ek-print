@@ -1,11 +1,14 @@
 "use client";
 
 // src/views/catalog/HomeView.tsx
-// Public storefront home — no login required. Modern e-commerce layout:
-// compact controls, quiet typography, brand accents. Placeholder catalog
-// data until the Phase 1 API is live.
-import { useState, type ComponentType, type FormEvent } from "react";
+// Public storefront home — no login required. Categories and bestsellers
+// load from the catalog API (catalog.service) with skeleton loading.
+// FALLBACK: while the API is unreachable or unseeded we render the
+// catalog.data.ts placeholder arrays (TEAM_AND_SPRINTS rule 3 — placeholder
+// fallback allowed only while an API is not yet live, clearly marked).
+import { useEffect, useState, type ComponentType, type FormEvent } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   BadgeCheck, Camera, CreditCard, FileText, IndianRupee, Megaphone,
@@ -13,11 +16,81 @@ import {
   Truck, Upload, Headphones, MousePointerClick,
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
-import { CATEGORIES, FEATURED, formatInr, type CategoryCard } from "@/lib/catalog.data";
+import {
+  CATEGORIES, FEATURED, artworkForSlug, formatPaise, gradientForSlug, type CategoryCard,
+} from "@/lib/catalog.data";
+import {
+  catalogService, getMinPricePaise, type Category, type CategoryFamily, type Product,
+} from "@/services/catalog.service";
+
+const BESTSELLER_COUNT = 8;
+const CATEGORY_SKELETON_COUNT = 6;
 
 const CATEGORY_ICONS: Record<CategoryCard["icon"], ComponentType<{ className?: string }>> = {
   FileText, Megaphone, CreditCard, Package, Tags, Sparkles, Camera,
 };
+
+// API categories carry no icon — map the §4 family to the same icon set.
+const FAMILY_ICONS: Partial<Record<CategoryFamily, ComponentType<{ className?: string }>>> = {
+  corporate_stationery: FileText,
+  marketing_materials: Megaphone,
+  corporate_identity: CreditCard,
+  packaging: Package,
+  labels_stickers: Tags,
+  custom_printing: Sparkles,
+  photo_personalization: Camera,
+};
+
+const familyIcon = (family: CategoryFamily): ComponentType<{ className?: string }> =>
+  FAMILY_ICONS[family] ?? Sparkles;
+
+/** Home shows top-level families only; child categories get landing pages in Sprint 2. */
+function topLevelCategories(categories: Category[]): Category[] {
+  return categories
+    .filter((category) => category.parentId === null && category.isActive)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
+type HomeCatalogState = {
+  isLoading: boolean;
+  /** null → API unavailable: render the placeholder fallback. */
+  categories: Category[] | null;
+  bestsellers: Product[] | null;
+};
+
+function useHomeCatalog(): HomeCatalogState {
+  const [state, setState] = useState<HomeCatalogState>({
+    isLoading: true,
+    categories: null,
+    bestsellers: null,
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    // allSettled: one failing request must not take the other section down.
+    void Promise.allSettled([
+      catalogService.getCategories(),
+      catalogService.listProducts({ sort: "popular", limit: BESTSELLER_COUNT }),
+    ]).then(([categoriesResult, productsResult]) => {
+      if (cancelled) return;
+      const categories = categoriesResult.status === "fulfilled" ? categoriesResult.value : [];
+      const items = productsResult.status === "fulfilled" ? productsResult.value.items : [];
+      setState({
+        isLoading: false,
+        // An empty (unseeded) API also falls back — the store stays browsable.
+        categories: categories.length > 0 ? categories : null,
+        bestsellers: items.length > 0 ? items : null,
+      });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return state;
+}
 
 function HeroSearch() {
   const { t } = useLanguage();
@@ -67,8 +140,102 @@ function HeroSearch() {
   );
 }
 
+type CategoryTileProps = {
+  name: string;
+  href: string;
+  icon: ComponentType<{ className?: string }>;
+  note?: string;
+};
+
+function CategoryTile({ name, href, icon: Icon, note }: CategoryTileProps) {
+  return (
+    <Link
+      href={href}
+      className="group rounded-xl border bg-card p-4 transition-all hover:border-primary/50 hover:shadow-[var(--shadow-card)]"
+    >
+      <span className="flex size-10 items-center justify-center rounded-lg bg-brand-tint text-brand">
+        <Icon className="size-5" aria-hidden="true" />
+      </span>
+      <p className="mt-3 text-sm font-semibold leading-snug">{name}</p>
+      {note ? <p className="mt-1 text-xs leading-snug text-muted-foreground">{note}</p> : null}
+    </Link>
+  );
+}
+
+type ProductTileProps = {
+  name: string;
+  href: string;
+  slug: string;
+  imageSrc: string | null;
+  fromPricePaise: number | null;
+  fromLabel: string;
+  customizeLabel: string;
+};
+
+function ProductTile({ name, href, slug, imageSrc, fromPricePaise, fromLabel, customizeLabel }: ProductTileProps) {
+  const productImage = imageSrc || artworkForSlug(slug);
+
+  return (
+    <Link
+      href={href}
+      className="group overflow-hidden rounded-xl border bg-card transition-all hover:shadow-[var(--shadow-card)]"
+    >
+      <div className="relative aspect-[4/3]">
+        {productImage ? (
+          <Image
+            src={productImage}
+            alt={name}
+            fill
+            sizes="(max-width: 767px) 50vw, 25vw"
+            className="object-cover"
+          />
+        ) : (
+          <div className={`absolute inset-0 bg-gradient-to-br ${gradientForSlug(slug)}`} aria-hidden="true" />
+        )}
+      </div>
+      <div className="p-3">
+        <p className="truncate text-sm font-medium">{name}</p>
+        <div className="mt-1 flex items-baseline justify-between">
+          {fromPricePaise !== null && (
+            <p className="text-sm font-bold text-brand">
+              <span className="text-xs font-normal text-muted-foreground">{fromLabel} </span>
+              {formatPaise(fromPricePaise)}
+            </p>
+          )}
+          <span className="text-xs font-medium text-muted-foreground transition-colors group-hover:text-brand">
+            {customizeLabel}
+          </span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+function CategorySkeletonCard() {
+  return (
+    <div className="rounded-xl border bg-card p-4" aria-hidden="true">
+      <div className="size-10 animate-pulse rounded-lg bg-surface" />
+      <div className="mt-3 h-4 w-3/4 animate-pulse rounded bg-surface" />
+      <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-surface" />
+    </div>
+  );
+}
+
+function ProductSkeletonCard() {
+  return (
+    <div className="overflow-hidden rounded-xl border bg-card" aria-hidden="true">
+      <div className="aspect-[4/3] animate-pulse bg-surface" />
+      <div className="p-3">
+        <div className="h-4 w-2/3 animate-pulse rounded bg-surface" />
+        <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-surface" />
+      </div>
+    </div>
+  );
+}
+
 export function HomeView() {
   const { t, lang } = useLanguage();
+  const { isLoading, categories, bestsellers } = useHomeCatalog();
 
   const steps = [
     { icon: MousePointerClick, label: t("home.how.step1") },
@@ -114,22 +281,31 @@ export function HomeView() {
           </div>
         </div>
         <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-          {CATEGORIES.map((c) => {
-            const Icon = CATEGORY_ICONS[c.icon];
-            return (
-              <Link
+          {isLoading ? (
+            Array.from({ length: CATEGORY_SKELETON_COUNT }, (_, i) => (
+              <CategorySkeletonCard key={`category-skeleton-${i}`} />
+            ))
+          ) : categories ? (
+            topLevelCategories(categories).map((category) => (
+              <CategoryTile
+                key={category.id}
+                name={category.name}
+                href={`/categories/${category.slug}`}
+                icon={familyIcon(category.family)}
+              />
+            ))
+          ) : (
+            // PLACEHOLDER FALLBACK (rule 3) — API unreachable or unseeded.
+            CATEGORIES.map((c) => (
+              <CategoryTile
                 key={c.slug}
-                href="/#categories"
-                className="group rounded-xl border bg-card p-4 transition-all hover:border-primary/50 hover:shadow-[var(--shadow-card)]"
-              >
-                <span className="flex size-10 items-center justify-center rounded-lg bg-brand-tint text-brand">
-                  <Icon className="size-5" />
-                </span>
-                <p className="mt-3 text-sm font-semibold leading-snug">{lang === "hi" ? c.nameHi : c.nameEn}</p>
-                <p className="mt-1 text-xs leading-snug text-muted-foreground">{lang === "hi" ? c.countHi : c.countEn}</p>
-              </Link>
-            );
-          })}
+                name={lang === "hi" ? c.nameHi : c.nameEn}
+                note={lang === "hi" ? c.countHi : c.countEn}
+                href={`/categories/${c.slug}`}
+                icon={CATEGORY_ICONS[c.icon]}
+              />
+            ))
+          )}
         </div>
       </section>
 
@@ -146,27 +322,39 @@ export function HomeView() {
             </Link>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-            {FEATURED.map((p) => (
-              <Link
-                key={p.slug}
-                href="/search"
-                className="group overflow-hidden rounded-xl border bg-card transition-all hover:shadow-[var(--shadow-card)]"
-              >
-                <div className={`aspect-[4/3] bg-gradient-to-br ${p.art}`} aria-hidden="true" />
-                <div className="p-3">
-                  <p className="truncate text-sm font-medium">{lang === "hi" ? p.nameHi : p.nameEn}</p>
-                  <div className="mt-1 flex items-baseline justify-between">
-                    <p className="text-sm font-bold text-brand">
-                      <span className="text-xs font-normal text-muted-foreground">{t("home.featured.from")} </span>
-                      {formatInr(p.fromPrice)}
-                    </p>
-                    <span className="text-xs font-medium text-muted-foreground transition-colors group-hover:text-brand">
-                      {t("home.featured.customize")}
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
+            {isLoading ? (
+              Array.from({ length: BESTSELLER_COUNT }, (_, i) => (
+                <ProductSkeletonCard key={`product-skeleton-${i}`} />
+              ))
+            ) : bestsellers ? (
+              bestsellers.map((product) => (
+                <ProductTile
+                  key={product.id}
+                  name={product.name}
+                  slug={product.slug}
+                  imageSrc={product.baseImage}
+                  fromPricePaise={getMinPricePaise(product)}
+                  href={`/products/${product.slug}`}
+                  fromLabel={t("home.featured.from")}
+                  customizeLabel={t("home.featured.customize")}
+                />
+              ))
+            ) : (
+              // PLACEHOLDER FALLBACK (rule 3) — API unreachable or unseeded.
+              // Placeholder prices are rupees; the tile contract is paise.
+              FEATURED.map((p) => (
+                <ProductTile
+                  key={p.slug}
+                  name={lang === "hi" ? p.nameHi : p.nameEn}
+                  slug={p.slug}
+                  imageSrc={null}
+                  fromPricePaise={p.fromPrice * 100}
+                  href={`/products/${p.slug}`}
+                  fromLabel={t("home.featured.from")}
+                  customizeLabel={t("home.featured.customize")}
+                />
+              ))
+            )}
           </div>
         </div>
       </section>

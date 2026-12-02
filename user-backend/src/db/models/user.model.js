@@ -54,6 +54,8 @@ export default (sequelize, DataTypes) => {
 
   User.associate = (models) => {
     User.hasMany(models.Session, { foreignKey: 'userId', as: 'sessions' });
+    User.hasMany(models.DesignProject, { foreignKey: 'userId', as: 'designProjects' });
+    User.hasMany(models.DesignAsset, { foreignKey: 'userId', as: 'designAssets' });
   };
 
   // Never expose the password hash in API responses or logs

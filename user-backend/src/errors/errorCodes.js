@@ -145,6 +145,24 @@ export const Errors = {
     severity: 'low',
     isCritical: false,
     retryable: false
+  },
+  CATEGORY_NOT_FOUND: {
+    code: 'CATEGORY_NOT_FOUND',
+    name: 'CategoryNotFound',
+    message: 'Category not found',
+    httpStatusCode: StatusCodes.NOT_FOUND,
+    severity: 'low',
+    isCritical: false,
+    retryable: false
+  },
+  PRODUCT_NOT_FOUND: {
+    code: 'PRODUCT_NOT_FOUND',
+    name: 'ProductNotFound',
+    message: 'Product not found',
+    httpStatusCode: StatusCodes.NOT_FOUND,
+    severity: 'low',
+    isCritical: false,
+    retryable: false
   }
 };
 

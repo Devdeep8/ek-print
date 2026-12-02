@@ -1,7 +1,10 @@
 // src/lib/catalog.data.ts
-// PLACEHOLDER catalog data for the storefront until the Phase 1 catalog API
-// (categories / products / variants) is live. Swap these arrays for
-// services/catalog.service.ts responses — do not extend them.
+// PLACEHOLDER catalog data — serves as the storefront FALLBACK when the
+// catalog API is unreachable or not yet seeded (TEAM_AND_SPRINTS rule 3:
+// placeholder fallback allowed only while an API is not yet live, clearly
+// marked). HomeView and /search render live API data first; these arrays
+// (also used by SiteFooter) keep the store browsable meanwhile.
+// Do not extend them — delete once the API is live in every environment.
 
 export type CategoryCard = {
   slug: string;
@@ -46,3 +49,45 @@ export const formatInr = (amount: number): string =>
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(amount);
+
+/** API money is integer paise (SYSTEM_DESIGN_BACKEND §4); formatInr takes rupees. */
+export const formatPaise = (paise: number): string => formatInr(paise / 100);
+
+const PRODUCT_ARTWORK: Record<string, string> = {
+  "business-card": "/images/products/visiting-cards.svg",
+  "visiting-card": "/images/products/visiting-cards.svg",
+  "marketing": "/images/products/marketing-print.svg",
+  "flyer": "/images/products/marketing-print.svg",
+  "brochure": "/images/products/marketing-print.svg",
+  "poster": "/images/products/marketing-print.svg",
+  "packaging": "/images/products/packaging.svg",
+  "box": "/images/products/packaging.svg",
+  "sleeve": "/images/products/packaging.svg",
+  "sticker": "/images/products/labels-stickers.svg",
+  "label": "/images/products/labels-stickers.svg",
+  "identity": "/images/products/identity-cards.svg",
+  "id-card": "/images/products/identity-cards.svg",
+  "lanyard": "/images/products/identity-cards.svg",
+};
+
+/** Local EK Print artwork to use when a catalog record has no uploaded image. */
+export const artworkForSlug = (slug: string): string | null => {
+  const normalizedSlug = slug.toLowerCase();
+  const match = Object.entries(PRODUCT_ARTWORK).find(([key]) => normalizedSlug.includes(key));
+  return match?.[1] ?? null;
+};
+
+// Deterministic brand-token gradients for products without a baseImage.
+// Literal class strings so Tailwind's scanner keeps them in the build.
+const PRODUCT_GRADIENTS = [
+  "from-brand-tint to-white",
+  "from-ek-orange-soft to-white",
+  "from-brand-tint via-white to-ek-orange-soft",
+  "from-ek-orange-soft via-white to-brand-tint",
+];
+
+/** Stable pseudo-random gradient for a product slug — no two neighbors share art by accident. */
+export const gradientForSlug = (slug: string): string => {
+  const sum = Array.from(slug).reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  return PRODUCT_GRADIENTS[sum % PRODUCT_GRADIENTS.length];
+};

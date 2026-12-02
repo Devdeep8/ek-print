@@ -25,11 +25,15 @@ check-docker: ## Verify docker + compose plugin are installed
 
 .PHONY: up
 up: check-docker ## Build images (if needed) and start the whole stack
+	@$(COMPOSE) up -d --build --wait postgres redis
+	@$(COMPOSE) run --rm admin-backend npm run db:migrate
 	@$(COMPOSE) up -d --build --wait
 	@$(MAKE) --no-print-directory ps
 
 .PHONY: dirty-up
 dirty-up: check-docker ## Start the stack WITHOUT rebuilding images
+	@$(COMPOSE) up -d --wait postgres redis
+	@$(COMPOSE) run --rm admin-backend npm run db:migrate
 	@$(COMPOSE) up -d --wait
 	@$(MAKE) --no-print-directory ps
 

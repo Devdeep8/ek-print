@@ -21,7 +21,7 @@ export class LoginUserService extends BaseHandler {
     const { email, password } = this.args;
 
     const user = await User.findOne({
-      where: { email: String(email).toLowerCase() }
+      where: { email: String(email).trim().toLowerCase() }
     });
 
     // Same error for unknown email and wrong password to prevent user enumeration

@@ -65,6 +65,24 @@ export const Errors = {
     isCritical: false,
     retryable: false
   },
+  PERMISSION_DENIED: {
+    code: 'PERMISSION_DENIED',
+    name: 'PermissionDenied',
+    message: 'Access denied: required permission missing',
+    httpStatusCode: StatusCodes.FORBIDDEN,
+    severity: 'medium',
+    isCritical: false,
+    retryable: false
+  },
+  BAD_REQUEST: {
+    code: 'BAD_REQUEST',
+    name: 'BadRequest',
+    message: 'Bad request',
+    httpStatusCode: StatusCodes.BAD_REQUEST,
+    severity: 'low',
+    isCritical: false,
+    retryable: false
+  },
   INVALID_CREDENTIALS: {
     code: 'INVALID_CREDENTIALS',
     name: 'InvalidCredentials',
