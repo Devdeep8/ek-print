@@ -37,7 +37,7 @@ export function useAdminUserColumns({
       header: "Role",
       type: "badge",
       width: "w-32",
-      accessor: (user) => user.role.replace("_", " "),
+      accessor: (user) => (user.roleName || user.role).replaceAll("_", " "),
       capitalize: true,
       variants: { "super admin": "default", admin: "secondary", editor: "outline" }
     },

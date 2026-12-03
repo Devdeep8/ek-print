@@ -2,19 +2,14 @@
 
 // src/views/AdminUsers/hooks/useAdminUserForm.ts
 // Admin user create/edit = form controls config + validation schema + submit glue.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { adminUsersService, type AdminUser } from "@/services/admin-users.service";
+import { adminRolesService, type AdminRole as Role } from "@/services/admin-roles.service";
 import { ApiError } from "@/services/api.service";
 import type { FormControlConfig } from "@/common/components/Form";
 import type { ValidationSchema } from "@/common/components/Form/hooks/useForm";
 
-const ROLE_OPTIONS = [
-  { value: "admin", label: "Admin" },
-  { value: "editor", label: "Editor" },
-  { value: "super_admin", label: "Super admin" }
-];
-
-export const ADMIN_USER_FORM_CONTROLS: FormControlConfig[] = [
+const baseControls: FormControlConfig[] = [
   {
     name: "name",
     type: "input",
@@ -31,10 +26,10 @@ export const ADMIN_USER_FORM_CONTROLS: FormControlConfig[] = [
     grid: { md: 6 }
   },
   {
-    name: "role",
+    name: "roleId",
     type: "select",
     label: "Role",
-    options: ROLE_OPTIONS,
+    options: [],
     grid: { md: 6 }
   },
   {
@@ -63,7 +58,7 @@ export const ADMIN_USER_FORM_CONTROLS: FormControlConfig[] = [
 export const ADMIN_USER_FORM_VALIDATION: ValidationSchema = {
   name: { required: "Name is required", maxLength: 100 },
   email: { required: "Email is required", maxLength: 200 },
-  role: { required: "Role is required" },
+  roleId: { required: "Role is required" },
   password: { required: "Password is required (min 8 characters)", minLength: 8 }
 };
 
@@ -75,17 +70,30 @@ type UseAdminUserSubmitArgs = {
 
 export function useAdminUserSubmit({ adminUser, onSaved }: UseAdminUserSubmitArgs) {
   const [formError, setFormError] = useState<string | null>(null);
+  const [roles, setRoles] = useState<Role[]>([]);
+
+  useEffect(() => {
+    adminRolesService.list()
+      .then(({ items }) => setRoles(items))
+      .catch((error: unknown) => setFormError(error instanceof Error ? error.message : "Unable to load role choices"));
+  }, []);
+
+  const controls = useMemo(() => baseControls.map((control) =>
+    control.name === "roleId"
+      ? { ...control, options: roles.map((role) => ({ value: role.id, label: role.name.replaceAll("_", " ") })) }
+      : control
+  ), [roles]);
 
   const initialValues = useMemo(
     () => ({
       id: adminUser?.id ?? "",
       name: adminUser?.name ?? "",
       email: adminUser?.email ?? "",
-      role: adminUser?.role ?? "admin",
+      roleId: adminUser?.roleId ?? roles.find((role) => role.name === adminUser?.role)?.id ?? roles.find((role) => role.name === "admin")?.id ?? "",
       isActive: adminUser ? String(adminUser.isActive) : "true",
       password: ""
     }),
-    [adminUser]
+    [adminUser, roles]
   );
 
   // Password optional when editing (empty = keep current), required on create
@@ -106,12 +114,21 @@ export function useAdminUserSubmit({ adminUser, onSaved }: UseAdminUserSubmitArg
     try {
       const password = String(values.password ?? "").trim();
       const isActive = String(values.isActive) === "true";
+      const selectedRole = roles.find((role) => role.id === String(values.roleId));
+      if (!selectedRole) {
+        setFormError("Select a valid role.");
+        return;
+      }
+      const legacyRole = (["super_admin", "admin", "editor"] as const).includes(selectedRole.name as "super_admin" | "admin" | "editor")
+        ? selectedRole.name as AdminUser["role"]
+        : "admin";
 
       if (adminUser) {
         await adminUsersService.update(adminUser.id, {
           name: String(values.name ?? "").trim(),
           email: String(values.email ?? "").trim().toLowerCase(),
-          role: values.role as AdminUser["role"],
+          role: legacyRole,
+          roleId: selectedRole.id,
           isActive,
           ...(password ? { password } : {})
         });
@@ -120,7 +137,8 @@ export function useAdminUserSubmit({ adminUser, onSaved }: UseAdminUserSubmitArg
           name: String(values.name ?? "").trim(),
           email: String(values.email ?? "").trim().toLowerCase(),
           password,
-          role: values.role as AdminUser["role"]
+          role: legacyRole,
+          roleId: selectedRole.id
         });
       }
       onSaved();
@@ -129,5 +147,5 @@ export function useAdminUserSubmit({ adminUser, onSaved }: UseAdminUserSubmitArg
     }
   };
 
-  return { initialValues, validationSchema, formError, handleSubmit };
+  return { initialValues, validationSchema, formError, handleSubmit, controls };
 }

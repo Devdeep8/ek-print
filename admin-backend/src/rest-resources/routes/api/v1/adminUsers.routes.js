@@ -3,7 +3,7 @@ import { Router } from 'express';
 import AdminUsersController from '@controllers/adminUsers.controller.js';
 import asyncHandler from '@src/utils/async-handler.js';
 import contextMiddleware from '@src/rest-resources/middlewares/context.middleware.js';
-import isAdminAuthenticated from '@src/rest-resources/middlewares/isAdminAuthenticated.middleware.js';
+import isAdminAuthenticated, { requireAdminPermission } from '@src/rest-resources/middlewares/isAdminAuthenticated.middleware.js';
 import requestValidationMiddleware from '@src/rest-resources/middlewares/requestValidation.middleware.js';
 import {
   getAdminUsersSchema,
@@ -23,6 +23,7 @@ router.get(
   '/',
   contextMiddleware(),
   isAdminAuthenticated(),
+  requireAdminPermission('admin.users.manage'),
   requestValidationMiddleware(getAdminUsersSchema),
   asyncHandler(AdminUsersController.getAdminUsers)
 );
@@ -36,6 +37,7 @@ router.get(
   '/:id',
   contextMiddleware(),
   isAdminAuthenticated(),
+  requireAdminPermission('admin.users.manage'),
   requestValidationMiddleware(getAdminUserByIdSchema),
   asyncHandler(AdminUsersController.getAdminUserById)
 );
@@ -49,6 +51,7 @@ router.post(
   '/',
   contextMiddleware(true),
   isAdminAuthenticated(),
+  requireAdminPermission('admin.users.manage'),
   requestValidationMiddleware(createAdminUserSchema),
   asyncHandler(AdminUsersController.createAdminUser)
 );
@@ -62,6 +65,7 @@ router.patch(
   '/:id',
   contextMiddleware(true),
   isAdminAuthenticated(),
+  requireAdminPermission('admin.users.manage'),
   requestValidationMiddleware(updateAdminUserSchema),
   asyncHandler(AdminUsersController.updateAdminUser)
 );
@@ -75,6 +79,7 @@ router.delete(
   '/:id',
   contextMiddleware(true),
   isAdminAuthenticated(),
+  requireAdminPermission('admin.users.manage'),
   requestValidationMiddleware(getAdminUserByIdSchema),
   asyncHandler(AdminUsersController.deleteAdminUser)
 );

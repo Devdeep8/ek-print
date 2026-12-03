@@ -19,10 +19,10 @@ const auditActor = (context) => ({
 
 // Only super_admins may manage admin users (checked in run() per convention)
 const assertCanManageUsers = (context, traceId) => {
-  if (context?.admin?.role !== 'super_admin') {
+  if (context?.admin?.role !== 'super_admin' && !context?.permissions?.includes('admin.users.manage')) {
     throw new AppError(Errors.FORBIDDEN, {
       traceId,
-      message: 'Only super admins can manage admin users'
+      message: 'You do not have permission to manage admin users'
     });
   }
 };
@@ -37,7 +37,7 @@ export class GetAdminUsersHandler extends BaseHandler {
    * List admin users with pagination and name/email search.
    */
   async run() {
-    const { AdminUser } = this.context.models;
+    const { AdminUser, AdminRole } = this.context.models;
     const { page = 1, limit = 10, q } = this.args;
 
     const where = {};
@@ -52,7 +52,8 @@ export class GetAdminUsersHandler extends BaseHandler {
       where,
       limit,
       offset: (page - 1) * limit,
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
+      include: [{ model: AdminRole, as: 'adminRole', attributes: ['id', 'name'], required: false }]
     });
 
     return {
@@ -69,8 +70,9 @@ export class GetAdminUsersHandler extends BaseHandler {
 
 export class GetAdminUserByIdHandler extends BaseHandler {
   async run() {
-    const { AdminUser } = this.context.models;
+    const { AdminUser, AdminRole } = this.context.models;
     const adminUser = await AdminUser.findByPk(this.args.id, {
+      include: [{ model: AdminRole, as: 'adminRole', attributes: ['id', 'name'], required: false }],
       transaction: this.dbTransaction
     });
 
@@ -89,16 +91,25 @@ export class CreateAdminUserHandler extends BaseHandler {
   }
 
   async run() {
-    const { AdminUser } = this.context.models;
-    const { name, email, password, role } = this.args;
+    const { AdminUser, AdminRole } = this.context.models;
+    const { name, email, password, role, roleId } = this.args;
 
     assertCanManageUsers(this.context, this.traceId);
 
-    if (!ROLES.includes(role)) {
+    if (!roleId && !ROLES.includes(role)) {
       throw new AppError(Errors.BAD_REQUEST, {
         traceId: this.traceId,
         message: `role must be one of: ${ROLES.join(', ')}`
       });
+    }
+    if (roleId && !(await AdminRole.findByPk(roleId, { transaction: this.dbTransaction }))) {
+      throw new AppError(Errors.BAD_REQUEST, { traceId: this.traceId, message: 'Selected role does not exist' });
+    }
+    if (roleId) {
+      const selectedRole = await AdminRole.findByPk(roleId, { transaction: this.dbTransaction });
+      if (selectedRole.name === 'super_admin' && this.context?.admin?.role !== 'super_admin') {
+        throw new AppError(Errors.FORBIDDEN, { traceId: this.traceId, message: 'Only a super admin can assign the super admin role' });
+      }
     }
 
     const normalizedEmail = String(email).toLowerCase();
@@ -116,7 +127,8 @@ export class CreateAdminUserHandler extends BaseHandler {
       name,
       email: normalizedEmail,
       password: await hashPassword(password),
-      role
+      role: role || 'admin',
+      roleId: roleId || null
     }, { transaction: this.dbTransaction });
 
     emitEvent(EVENTS.ENTITY_CREATED, {
@@ -136,8 +148,8 @@ export class UpdateAdminUserHandler extends BaseHandler {
   }
 
   async run() {
-    const { AdminUser } = this.context.models;
-    const { id, name, email, password, role, isActive } = this.args;
+    const { AdminUser, AdminRole } = this.context.models;
+    const { id, name, email, password, role, roleId, isActive } = this.args;
 
     assertCanManageUsers(this.context, this.traceId);
 
@@ -146,6 +158,15 @@ export class UpdateAdminUserHandler extends BaseHandler {
         traceId: this.traceId,
         message: `role must be one of: ${ROLES.join(', ')}`
       });
+    }
+    if (roleId !== undefined && !(await AdminRole.findByPk(roleId, { transaction: this.dbTransaction }))) {
+      throw new AppError(Errors.BAD_REQUEST, { traceId: this.traceId, message: 'Selected role does not exist' });
+    }
+    if (roleId) {
+      const selectedRole = await AdminRole.findByPk(roleId, { transaction: this.dbTransaction });
+      if (selectedRole.name === 'super_admin' && this.context?.admin?.role !== 'super_admin') {
+        throw new AppError(Errors.FORBIDDEN, { traceId: this.traceId, message: 'Only a super admin can assign the super admin role' });
+      }
     }
 
     const adminUser = await AdminUser.findByPk(id, { transaction: this.dbTransaction });
@@ -172,6 +193,7 @@ export class UpdateAdminUserHandler extends BaseHandler {
     if (name !== undefined) patch.name = name;
     if (email !== undefined) patch.email = String(email).toLowerCase();
     if (role !== undefined) patch.role = role;
+    if (roleId !== undefined) patch.roleId = roleId;
     if (isActive !== undefined) patch.isActive = isActive;
     if (password !== undefined) patch.password = await hashPassword(password);
 
@@ -191,7 +213,7 @@ export class UpdateAdminUserHandler extends BaseHandler {
 
 export class DeleteAdminUserHandler extends BaseHandler {
   async run() {
-    const { AdminUser } = this.context.models;
+    const { AdminUser, AdminRole } = this.context.models;
     const { id } = this.args;
 
     assertCanManageUsers(this.context, this.traceId);

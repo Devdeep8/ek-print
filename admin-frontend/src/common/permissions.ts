@@ -22,16 +22,15 @@ export const PERMISSIONS = [
   "reviews.moderate",
   "content.manage",
   "coupons.manage",
-] as const;
-
-// --- Legacy keys (pre-registry screens keep their entries) ---
-export const LEGACY_PERMISSIONS = [
   "dashboard.view",
   "cms.view",
   "cms.blogs.view",
   "audit.view",
   "users.view",
 ] as const;
+
+// --- Legacy keys (pre-registry screens keep their entries) ---
+export const LEGACY_PERMISSIONS = [] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
 export type LegacyPermission = (typeof LEGACY_PERMISSIONS)[number];

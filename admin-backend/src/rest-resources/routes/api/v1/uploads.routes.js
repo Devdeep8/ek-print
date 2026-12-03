@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { UploadsController, uploadImageFile } from '@controllers/uploads.controller.js';
 import asyncHandler from '@src/utils/async-handler.js';
 import contextMiddleware from '@src/rest-resources/middlewares/context.middleware.js';
-import isAdminAuthenticated from '@src/rest-resources/middlewares/isAdminAuthenticated.middleware.js';
+import isAdminAuthenticated, { requireAnyAdminPermission } from '@src/rest-resources/middlewares/isAdminAuthenticated.middleware.js';
 
 const router = Router();
 
@@ -16,6 +16,7 @@ router.post(
   '/images',
   contextMiddleware(),
   isAdminAuthenticated(),
+  requireAnyAdminPermission(['catalog.manage', 'content.manage']),
   uploadImageFile,
   asyncHandler(UploadsController.uploadImage)
 );

@@ -7,6 +7,22 @@ import { AppError } from '@src/errors/app.error.js';
 import Errors from '@src/errors/errorCodes.js';
 import { emitEvent } from '@src/events/event.bus.js';
 import { EVENTS } from '@src/events/event.types.js';
+import { getEffectivePermissions } from '@src/constants/permissions.js';
+
+const authResponse = async (admin, models) => {
+  const role = admin.roleId ? await models.AdminRole.findByPk(admin.roleId) : null;
+  const adminProfile = {
+    ...admin.toJSON(),
+    roleName: role?.name || admin.role,
+    roleId: role?.id || null
+  };
+  return {
+    admin: adminProfile,
+    permissions: getEffectivePermissions(admin, role),
+    accessToken: signAccessToken(admin),
+    refreshToken: signRefreshToken(admin)
+  };
+};
 
 const signAccessToken = (admin) => jwt.sign(
   { sub: admin.id, email: admin.email, role: admin.role, type: 'access' },
@@ -56,11 +72,7 @@ export class AdminLoginHandler extends BaseHandler {
 
     emitEvent(EVENTS.AUTH_LOGIN_SUCCEEDED, { actorId: admin.id, actorType: 'admin_user', actorEmail: admin.email }, this.context);
 
-    return {
-      admin: admin.toJSON(), // password hash stripped by the model's toJSON
-      accessToken: signAccessToken(admin),
-      refreshToken: signRefreshToken(admin)
-    };
+    return authResponse(admin, this.context.models);
   }
 }
 
@@ -93,11 +105,7 @@ export class RefreshAdminTokenHandler extends BaseHandler {
       throw new AppError(Errors.UNAUTHORIZED, { traceId: this.traceId });
     }
 
-    return {
-      admin: admin.toJSON(),
-      accessToken: signAccessToken(admin),
-      refreshToken: signRefreshToken(admin)
-    };
+    return authResponse(admin, this.context.models);
   }
 }
 
@@ -107,6 +115,14 @@ export class GetAdminProfileHandler extends BaseHandler {
    */
   async run () {
     const { admin } = this.context;
-    return admin?.toJSON ? admin.toJSON() : admin;
+    if (!admin) return null;
+    return {
+      admin: {
+        ...admin.toJSON(),
+        roleName: admin.assignedRole?.name || admin.role,
+        roleId: admin.roleId || null
+      },
+      permissions: admin.effectivePermissions || getEffectivePermissions(admin, admin.assignedRole)
+    };
   }
 }

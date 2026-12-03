@@ -6,6 +6,8 @@ export interface AdminUser {
   name: string;
   email: string;
   role: AdminRole;
+  roleId?: string | null;
+  roleName?: string;
   isActive: boolean;
   lastLoginAt: string | null;
   createdAt: string;
@@ -36,6 +38,7 @@ export interface AdminUserFormPayload {
   email?: string;
   password?: string;
   role?: AdminRole;
+  roleId?: string | null;
   isActive?: boolean;
 }
 
@@ -57,7 +60,7 @@ export const adminUsersService = {
   get: (id: string) => apiRequest<AdminUser>(`/api/v1/admin-users/${id}`),
 
   /** POST /api/v1/admin-users (super admin only) */
-  create: (payload: AdminUserFormPayload & { name: string; email: string; password: string; role: AdminRole }) =>
+  create: (payload: AdminUserFormPayload & { name: string; email: string; password: string; role?: AdminRole }) =>
     apiRequest<AdminUser>("/api/v1/admin-users", { method: "POST", body: payload }),
 
   /** PATCH /api/v1/admin-users/:id (super admin only) */

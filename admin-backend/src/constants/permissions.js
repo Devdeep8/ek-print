@@ -26,7 +26,12 @@ export const PERMISSIONS = Object.freeze({
   QUOTES_MANAGE: 'quotes.manage',
   REVIEWS_MODERATE: 'reviews.moderate',
   CONTENT_MANAGE: 'content.manage',
-  COUPONS_MANAGE: 'coupons.manage'
+  COUPONS_MANAGE: 'coupons.manage',
+  DASHBOARD_VIEW: 'dashboard.view',
+  CMS_VIEW: 'cms.view',
+  CMS_BLOGS_VIEW: 'cms.blogs.view',
+  AUDIT_VIEW: 'audit.view',
+  USERS_VIEW: 'users.view'
 });
 
 export const PERMISSION_KEYS = Object.freeze(Object.values(PERMISSIONS));
@@ -46,5 +51,21 @@ export const PERMISSION_DESCRIPTIONS = Object.freeze({
   [PERMISSIONS.QUOTES_MANAGE]: 'Manage bulk-order quotes',
   [PERMISSIONS.REVIEWS_MODERATE]: 'Approve and reject product reviews',
   [PERMISSIONS.CONTENT_MANAGE]: 'Manage content pages and blogs',
-  [PERMISSIONS.COUPONS_MANAGE]: 'Manage coupons and promotions'
+  [PERMISSIONS.COUPONS_MANAGE]: 'Manage coupons and promotions',
+  [PERMISSIONS.DASHBOARD_VIEW]: 'View the legacy dashboard',
+  [PERMISSIONS.CMS_VIEW]: 'View CMS content',
+  [PERMISSIONS.CMS_BLOGS_VIEW]: 'View blog management',
+  [PERMISSIONS.AUDIT_VIEW]: 'View audit logs',
+  [PERMISSIONS.USERS_VIEW]: 'View customer and app user records'
 });
+
+const LEGACY_ROLE_PERMISSIONS = Object.freeze({
+  admin: ['admin.login', 'admin.dashboard.view', 'admin.users.manage', 'admin.roles.manage', 'content.manage', 'cms.view', 'cms.blogs.view', 'audit.view', 'users.view'],
+  editor: ['admin.login', 'admin.dashboard.view', 'content.manage', 'cms.view', 'cms.blogs.view']
+});
+
+export const getEffectivePermissions = (admin, role = null) => {
+  if (admin?.role === SUPER_ADMIN_LEGACY_ROLE) return PERMISSION_KEYS;
+  if (role) return Array.isArray(role.permissionKeys) ? role.permissionKeys : [];
+  return LEGACY_ROLE_PERMISSIONS[admin?.role] || [];
+};

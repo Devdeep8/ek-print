@@ -4,6 +4,7 @@ import config from '@configs/app.config.js';
 import db from '@src/db/models/index.js';
 import { AppError } from '@src/errors/app.error.js';
 import Errors from '@src/errors/errorCodes.js';
+import { getEffectivePermissions } from '@src/constants/permissions.js';
 
 const BEARER_REGEX = /^Bearer\s+/i;
 const ACCESS_TOKEN_COOKIE = 'admin_access_token';
@@ -52,11 +53,33 @@ export default function isAdminAuthenticated () {
         throw new AppError(Errors.UNAUTHORIZED, { traceId: req.traceId });
       }
 
+      const role = admin.roleId ? await db.AdminRole.findByPk(admin.roleId) : null;
+      admin.effectivePermissions = getEffectivePermissions(admin, role);
+      admin.assignedRole = role;
       req.context.admin = admin;
       req.context.adminId = admin.id;
+      req.context.permissions = admin.effectivePermissions;
       next();
     } catch (error) {
       next(error);
     }
   };
 }
+
+export const requireAdminPermission = (permissionKey) => (req, res, next) => {
+  const permissions = req.context?.permissions || [];
+  if (req.context?.admin?.role === 'super_admin' || permissions.includes(permissionKey)) return next();
+  next(new AppError(Errors.FORBIDDEN, {
+    traceId: req.context?.traceId,
+    message: `Missing permission: ${permissionKey}`
+  }));
+};
+
+export const requireAnyAdminPermission = (permissionKeys) => (req, res, next) => {
+  const permissions = req.context?.permissions || [];
+  if (req.context?.admin?.role === 'super_admin' || permissionKeys.some((key) => permissions.includes(key))) return next();
+  next(new AppError(Errors.FORBIDDEN, {
+    traceId: req.context?.traceId,
+    message: `Missing one of the required permissions: ${permissionKeys.join(', ')}`
+  }));
+};

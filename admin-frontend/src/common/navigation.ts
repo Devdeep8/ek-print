@@ -140,7 +140,7 @@ export const NAV_GROUPS: NavGroup[] = [
         title: "Blogs",
         url: "/cms/blogs",
         icon: IconArticle,
-        permission: "cms.blogs.view"
+        permission: "content.manage"
       },
       {
         title: "Banners",

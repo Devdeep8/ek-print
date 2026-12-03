@@ -3,7 +3,7 @@ import { Router } from 'express';
 import AuditLogsController from '@controllers/auditLogs.controller.js';
 import asyncHandler from '@src/utils/async-handler.js';
 import contextMiddleware from '@src/rest-resources/middlewares/context.middleware.js';
-import isAdminAuthenticated from '@src/rest-resources/middlewares/isAdminAuthenticated.middleware.js';
+import isAdminAuthenticated, { requireAdminPermission } from '@src/rest-resources/middlewares/isAdminAuthenticated.middleware.js';
 import requestValidationMiddleware from '@src/rest-resources/middlewares/requestValidation.middleware.js';
 import { getAuditLogsSchema } from '@src/json-schemas/auditLogs/auditLog.schema.js';
 
@@ -18,6 +18,7 @@ router.get(
   '/',
   contextMiddleware(),
   isAdminAuthenticated(),
+  requireAdminPermission('audit.view'),
   requestValidationMiddleware(getAuditLogsSchema),
   asyncHandler(AuditLogsController.getAuditLogs)
 );

@@ -17,13 +17,15 @@ export const getAdminUsersSchema = {
 export const createAdminUserSchema = {
   bodySchema: {
     type: 'object',
-    required: ['name', 'email', 'password', 'role'],
+    required: ['name', 'email', 'password'],
+    anyOf: [{ required: ['role'] }, { required: ['roleId'] }],
     additionalProperties: false,
     properties: {
       name: { type: 'string', minLength: 1, maxLength: 100 },
       email: emailProperty,
       password: { type: 'string', minLength: 8, maxLength: 100 },
-      role: { type: 'string', enum: ROLES }
+      role: { type: 'string', enum: ROLES },
+      roleId: { type: 'string', format: 'uuid' }
     }
   }
 };
@@ -55,6 +57,7 @@ export const updateAdminUserSchema = {
       email: emailProperty,
       password: { type: 'string', minLength: 8, maxLength: 100 },
       role: { type: 'string', enum: ROLES },
+      roleId: { type: 'string', format: 'uuid' },
       isActive: { type: 'boolean' }
     }
   }

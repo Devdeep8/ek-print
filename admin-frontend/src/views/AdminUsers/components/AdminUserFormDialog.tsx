@@ -16,10 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { CommonForm } from "@/common/components/Form";
 import type { AdminUser } from "@/services/admin-users.service";
-import {
-  ADMIN_USER_FORM_CONTROLS,
-  useAdminUserSubmit
-} from "@/views/AdminUsers/hooks/useAdminUserForm";
+import { useAdminUserSubmit } from "@/views/AdminUsers/hooks/useAdminUserForm";
 
 type AdminUserFormDialogProps = {
   open: boolean;
@@ -30,7 +27,7 @@ type AdminUserFormDialogProps = {
 };
 
 export function AdminUserFormDialog({ open, adminUser, onClose, onSaved }: AdminUserFormDialogProps) {
-  const { initialValues, validationSchema, formError, handleSubmit } = useAdminUserSubmit({
+  const { initialValues, validationSchema, formError, handleSubmit, controls } = useAdminUserSubmit({
     adminUser,
     onSaved
   });
@@ -58,8 +55,8 @@ export function AdminUserFormDialog({ open, adminUser, onClose, onSaved }: Admin
 
         {/* key forces a fresh form when switching between create/edit */}
         <CommonForm
-          key={adminUser?.id ?? "new"}
-          controls={ADMIN_USER_FORM_CONTROLS}
+          key={`${adminUser?.id ?? "new"}-${controls.find((control) => control.name === "roleId")?.options?.length ?? 0}`}
+          controls={controls}
           initialValues={initialValues}
           validationSchema={validationSchema}
           onSubmit={handleSubmit}

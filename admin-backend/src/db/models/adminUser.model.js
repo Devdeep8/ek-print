@@ -28,6 +28,11 @@ export default (sequelize, DataTypes) => {
       allowNull: false,
       defaultValue: 'admin'
     },
+    roleId: {
+      type: DataTypes.UUID,
+      allowNull: true,
+      field: 'role_id'
+    },
     isActive: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
@@ -45,12 +50,14 @@ export default (sequelize, DataTypes) => {
 
   AdminUser.associate = (models) => {
     AdminUser.hasMany(models.Blog, { foreignKey: 'authorId', as: 'blogs' });
+    AdminUser.belongsTo(models.AdminRole, { foreignKey: 'roleId', as: 'adminRole' });
   };
 
   // Never expose the password hash in API responses or logs
   AdminUser.prototype.toJSON = function () {
     const values = { ...this.get() };
     delete values.password;
+    values.roleName = values.adminRole?.name || values.role;
     return values;
   };
 
