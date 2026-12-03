@@ -10,8 +10,8 @@ export default function BannersPage() {
         { key: "title", label: "Title", required: true },
         { key: "subtitle", label: "Subtitle" },
         { key: "content", label: "Content", type: "html" },
-        { key: "imageUrl", label: "Desktop image URL", required: true },
-        { key: "mobileImageUrl", label: "Mobile image URL" },
+        { key: "imageUrl", label: "Desktop banner image", required: true },
+        { key: "mobileImageUrl", label: "Mobile banner image" },
         { key: "linkUrl", label: "Link URL" },
         { key: "placement", label: "Placement", type: "select", options: ["home", "category", "checkout", "popup"] },
         { key: "sortOrder", label: "Sort order", type: "number" },
@@ -25,6 +25,10 @@ export default function BannersPage() {
         { key: "placement", label: "Placement" },
         { key: "isActive", label: "Active", type: "checkbox" },
         { key: "sortOrder", label: "Sort order", type: "number" }
+      ]}
+      stagedImages={[
+        { key: "imageUrl", label: "Desktop banner image", required: true },
+        { key: "mobileImageUrl", label: "Mobile banner image" }
       ]}
     />
   );

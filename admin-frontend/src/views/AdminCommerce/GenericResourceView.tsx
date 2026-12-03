@@ -7,12 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RichTextEditor } from "@/common/components/RichTextEditor";
+import { CloudinaryImageField } from "@/common/components/CloudinaryImageField";
 import { adminCommerce, type AdminRecord } from "@/services/admin-commerce.service";
 
 export type Field = {
   key: string;
   label: string;
-  type?: "text" | "number" | "textarea" | "select" | "checkbox" | "html";
+  type?: "text" | "number" | "textarea" | "select" | "checkbox" | "html" | "image";
   options?: string[];
   required?: boolean;
   defaultValue?: string | boolean;
@@ -20,6 +21,7 @@ export type Field = {
 };
 
 type FilterTab = { label: string; value: string };
+type StagedImage = { key: string; label: string; required?: boolean };
 
 function formatCellValue(value: unknown, type?: Field["type"]): string {
   if (value == null) return "—";
@@ -42,7 +44,8 @@ export function GenericResourceView({
   fields,
   filterParam,
   filterTabs,
-  tableFields
+  tableFields,
+  stagedImages
 }: {
   resource: string;
   title: string;
@@ -51,6 +54,7 @@ export function GenericResourceView({
   filterParam?: string;
   filterTabs?: FilterTab[];
   tableFields?: Field[];
+  stagedImages?: StagedImage[];
 }) {
   const [items, setItems] = useState<AdminRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,6 +65,7 @@ export function GenericResourceView({
   const [selectedFilter, setSelectedFilter] = useState(filterTabs?.[0]?.value ?? "");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<AdminRecord | null>(null);
+  const [dialogStep, setDialogStep] = useState<1 | 2>(1);
   const [values, setValues] = useState<Record<string, unknown>>({});
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -89,6 +94,7 @@ export function GenericResourceView({
   }, [load]);
   const startCreate = () => {
     setEditing(null);
+    setDialogStep(1);
     setValues(Object.fromEntries(fields.map(f => [
       f.key,
       f.key === filterParam && selectedFilter
@@ -100,6 +106,7 @@ export function GenericResourceView({
   };
   const startEdit = (row: AdminRecord) => {
     setEditing(row);
+    setDialogStep(1);
     setValues(Object.fromEntries(fields.map(f => {
       const value = row[f.key];
       return [
@@ -115,6 +122,47 @@ export function GenericResourceView({
   const fieldValue = (key: string) => {
     const value = values[key];
     return typeof value === "string" || typeof value === "number" ? String(value) : "";
+  };
+  const saveDetails = async () => {
+    const stagedKeys = new Set(stagedImages?.map(image => image.key) ?? []);
+    const missing = fields.find(f =>
+      f.required &&
+      !stagedKeys.has(f.key) &&
+      (!f.visibleWhen || values[f.visibleWhen.field] === f.visibleWhen.value) &&
+      !String(values[f.key] ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").trim()
+    );
+    if (missing) {
+      setFormError(`${missing.label} is required`);
+      return;
+    }
+    setSaving(true);
+    setFormError(null);
+    try {
+      const saved = editing
+        ? await adminCommerce.update(resource, editing.id, values)
+        : await adminCommerce.create(resource, values);
+      setEditing(saved);
+      setValues(current => ({ ...current, ...saved }));
+      if (stagedImages?.length) {
+        setDialogStep(2);
+        await load();
+      } else {
+        setOpen(false);
+        setLoading(true);
+        await load();
+      }
+    } catch (cause) {
+      setFormError(getErrorMessage(cause, "Unable to save record"));
+    } finally {
+      setSaving(false);
+    }
+  };
+  const saveStagedImage = async (key: string, url: string) => {
+    if (!editing) throw new Error("Save the record details before uploading images.");
+    const saved = await adminCommerce.update(resource, editing.id, { [key]: url });
+    setEditing(saved);
+    setValues(current => ({ ...current, [key]: saved[key] ?? url }));
+    await load();
   };
   const submit = async () => {
     const missing = fields.find(f =>
@@ -173,18 +221,25 @@ export function GenericResourceView({
       <div className="flex items-center justify-end gap-2 border-t px-4 py-3"><Button size="sm" variant="outline" disabled={page<=1} onClick={()=>{setLoading(true);setPage(page-1)}}>Previous</Button><span className="text-xs text-muted-foreground">Page {page} of {totalPages}</span><Button size="sm" variant="outline" disabled={page>=totalPages} onClick={()=>{setLoading(true);setPage(page+1)}}>Next</Button></div>
     </div>
 
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={nextOpen => {
+      if (!saving) setOpen(nextOpen);
+    }}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{editing ? `Edit ${title}` : `Add ${title}`}</DialogTitle>
+          <DialogTitle>
+            {stagedImages?.length
+              ? `${editing ? "Edit" : "Add"} ${title} · Step ${dialogStep} of 2`
+              : editing ? `Edit ${title}` : `Add ${title}`}
+          </DialogTitle>
         </DialogHeader>
         {formError && (
           <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
             {formError}
           </div>
         )}
-        <div className="grid gap-3">
+        {dialogStep === 1 && <div className="grid gap-3">
           {fields
+            .filter(field => !stagedImages?.some(image => image.key === field.key))
             .filter(f => !f.visibleWhen || values[f.visibleWhen.field] === f.visibleWhen.value)
             .map((field, index) => (
               <div key={`${field.key}-${field.label}-${index}`}>
@@ -197,6 +252,13 @@ export function GenericResourceView({
                       placeholder="Write rich content…"
                     />
                   </label>
+                ) : field.type === "image" ? (
+                  <CloudinaryImageField
+                    label={field.label}
+                    value={fieldValue(field.key)}
+                    required={field.required}
+                    onUpload={async url => setValues(current => ({ ...current, [field.key]: url }))}
+                  />
                 ) : field.type === "textarea" ? (
                   <label className="grid gap-1 text-sm font-medium">
                     {field.label}
@@ -245,13 +307,41 @@ export function GenericResourceView({
                 )}
               </div>
             ))}
-        </div>
+        </div>}
+        {dialogStep === 2 && stagedImages && (
+          <div className="grid gap-6">
+            <p className="text-sm text-muted-foreground">
+              The banner details are saved. Upload images to Cloudinary; each image URL is saved to this banner as soon as its upload completes.
+            </p>
+            {stagedImages.map(image => (
+              <CloudinaryImageField
+                key={image.key}
+                label={image.label}
+                value={fieldValue(image.key)}
+                required={image.required}
+                disabled={saving}
+                onUpload={url => saveStagedImage(image.key, url)}
+              />
+            ))}
+          </div>
+        )}
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-          <Button onClick={submit} disabled={saving}>
-            {saving && <IconLoader className="animate-spin" />}
-            {editing ? "Save changes" : "Create"}
-          </Button>
+          {dialogStep === 1 ? (
+            <>
+              <DialogClose render={<Button variant="outline" />} disabled={saving}>Cancel</DialogClose>
+              <Button onClick={stagedImages?.length ? saveDetails : submit} disabled={saving}>
+                {saving && <IconLoader className="animate-spin" />}
+                {stagedImages?.length ? "Next: upload images" : editing ? "Save changes" : "Create"}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="outline" onClick={() => setDialogStep(1)} disabled={saving}>Back to details</Button>
+              <Button onClick={() => setOpen(false)} disabled={saving}>
+                {stagedImages?.some(image => image.required && !fieldValue(image.key)) ? "Save and finish later" : "Finish"}
+              </Button>
+            </>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
