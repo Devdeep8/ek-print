@@ -1,81 +1,65 @@
 "use client";
 
 // src/components/SidebarSection/index.tsx
-// Renders a single nav section from common/navigation.ts:
-// a direct link, or a collapsible parent (e.g. CMS) with sub-items.
-// Note: this registry is Base UI — composition uses the `render` prop.
+// Renders a single nav item from common/navigation.ts:
+// an active-route link, or a future-sprint placeholder (greyed "Soon"
+// chip, not clickable, not focusable — spec §3.1/§4).
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconChevronDown } from "@tabler/icons-react";
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger
-} from "@/components/ui/collapsible";
-import {
+  SidebarMenuBadge,
   SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem
+  SidebarMenuItem
 } from "@/components/ui/sidebar";
-import type { NavSection } from "@/common/navigation";
-
-type SidebarSectionProps = {
-  section: NavSection;
-};
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { NavItem } from "@/common/navigation";
 
 const isItemActive = (url: string, pathname: string) =>
   pathname === url || pathname.startsWith(`${url}/`);
 
-export function SidebarSection({ section }: SidebarSectionProps) {
-  const pathname = usePathname();
-  const Icon = section.icon;
+type SidebarNavItemProps = {
+  item: NavItem;
+};
 
-  // Leaf section (e.g. Dashboard) — direct link
-  if (!section.items) {
+export function SidebarNavItem({ item }: SidebarNavItemProps) {
+  const pathname = usePathname();
+  const Icon = item.icon;
+
+  // Future-sprint placeholder — greyed, never rendered without the key
+  if (item.future || !item.url) {
     return (
       <SidebarMenuItem>
-        <SidebarMenuButton
-          render={<Link href={section.url} />}
-          isActive={isItemActive(section.url, pathname)}
-          tooltip={section.title}
-        >
-          {Icon && <Icon />}
-          <span>{section.title}</span>
-        </SidebarMenuButton>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <div
+                aria-disabled="true"
+                className="flex h-9 w-full cursor-default items-center gap-2 rounded-md px-2 text-sm text-muted-foreground opacity-60 select-none"
+              >
+                {Icon && <Icon className="size-4 shrink-0" />}
+                <span className="truncate group-data-[collapsible=icon]:hidden">{item.title}</span>
+                <SidebarMenuBadge className="h-6 rounded-sm bg-ek-orange-soft px-2 text-sidebar-foreground">
+                  Soon
+                </SidebarMenuBadge>
+              </div>
+            }
+          />
+          <TooltipContent side="right">Coming in an upcoming sprint.</TooltipContent>
+        </Tooltip>
       </SidebarMenuItem>
     );
   }
 
-  // Parent section (e.g. CMS) — collapsible with sub-items,
-  // auto-expanded when one of its pages is active
   return (
-    <Collapsible
-      render={<SidebarMenuItem />}
-      defaultOpen={section.items.some((item) => isItemActive(item.url, pathname))}
-    >
-      <CollapsibleTrigger
-        render={<SidebarMenuButton tooltip={section.title} className="group/collapsible" />}
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        render={<Link href={item.url} />}
+        isActive={isItemActive(item.url, pathname)}
+        tooltip={item.title}
       >
         {Icon && <Icon />}
-        <span>{section.title}</span>
-        <IconChevronDown className="ml-auto transition-transform duration-200 group-data-[panel-open]/collapsible:rotate-180" />
-      </CollapsibleTrigger>
-      <CollapsibleContent>
-        <SidebarMenuSub>
-          {section.items.map((item) => (
-            <SidebarMenuSubItem key={item.url}>
-              <SidebarMenuSubButton
-                render={<Link href={item.url} />}
-                isActive={isItemActive(item.url, pathname)}
-              >
-                <span>{item.title}</span>
-              </SidebarMenuSubButton>
-            </SidebarMenuSubItem>
-          ))}
-        </SidebarMenuSub>
-      </CollapsibleContent>
-    </Collapsible>
+        <span>{item.title}</span>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
   );
 }

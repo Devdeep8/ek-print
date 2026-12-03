@@ -81,14 +81,14 @@ export function AdminUsers() {
     <div className="mx-auto max-w-4xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-semibold">Admin Users</h1>
+          <h1 className="font-heading text-lg font-semibold">Users</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Create system users, manage their roles and jump to their activity.
+            Admin accounts and what they can access.
           </p>
         </div>
         <Button onClick={openCreate}>
           <IconPlus />
-          New user
+          Invite admin
         </Button>
       </div>
 

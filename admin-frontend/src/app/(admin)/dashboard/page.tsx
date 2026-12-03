@@ -2,6 +2,9 @@
 
 // src/app/(admin)/dashboard/page.tsx
 // Auth guard + header live in the (admin) layout — this is pure page content.
+// E-commerce stat cards are placeholders until the catalog/orders/quotes
+// APIs land in later sprints (TEAM_AND_SPRINTS.md §3) — clearly marked,
+// per standing rule 3. Recent activity is live data from the audit API.
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,33 +66,34 @@ export default function DashboardPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="font-heading text-2xl font-semibold">Dashboard</h1>
+        <h1 className="font-heading text-lg font-semibold">Dashboard</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Signed in{admin ? ` as ${admin.email}` : ""} — overview stats coming next.
+          Signed in{admin ? ` as ${admin.email}` : ""} — store overview. Commerce stats arrive as
+          each module ships.
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle>Packages</CardTitle>
-            <CardDescription>Manage tour packages</CardDescription>
+            <CardTitle>Products</CardTitle>
+            <CardDescription>Catalog — lands with the catalog sprint</CardDescription>
           </CardHeader>
-          <CardContent className="text-3xl font-semibold">—</CardContent>
+          <CardContent className="text-3xl font-semibold text-muted-foreground">—</CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Bookings</CardTitle>
-            <CardDescription>Upcoming trips</CardDescription>
+            <CardTitle>Orders</CardTitle>
+            <CardDescription>Store orders — lands with checkout &amp; payments</CardDescription>
           </CardHeader>
-          <CardContent className="text-3xl font-semibold">—</CardContent>
+          <CardContent className="text-3xl font-semibold text-muted-foreground">—</CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Blogs</CardTitle>
-            <CardDescription>Published posts</CardDescription>
+            <CardTitle>Quotes</CardTitle>
+            <CardDescription>Bulk-order quotes — lands with the quotes sprint</CardDescription>
           </CardHeader>
-          <CardContent className="text-3xl font-semibold">—</CardContent>
+          <CardContent className="text-3xl font-semibold text-muted-foreground">—</CardContent>
         </Card>
       </div>
 

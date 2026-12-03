@@ -95,7 +95,20 @@ export default (sequelize, DataTypes) => {
     note: {
       type: DataTypes.STRING(500),
       allowNull: true
-    }
+    },
+    status: {
+      type: DataTypes.ENUM('pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded'),
+      allowNull: false,
+      defaultValue: 'pending'
+    },
+    payment_status: {
+      type: DataTypes.ENUM('unpaid', 'partially_paid', 'paid', 'refunded'),
+      allowNull: false,
+      defaultValue: 'unpaid'
+    },
+    shipping_address: { type: DataTypes.JSONB, allowNull: true },
+    tracking_number: { type: DataTypes.STRING(100), allowNull: true },
+    admin_notes: { type: DataTypes.TEXT, allowNull: true }
   }, {
     tableName: 'orders',
     underscored: true,
@@ -132,7 +145,11 @@ export default (sequelize, DataTypes) => {
       customer_id: values.customerId ?? values.customer_id,
       total_amount: total,
       amount_received: received,
-      status: computeOrderStatus(total, received),
+      status: values.status || computeOrderStatus(total, received),
+      payment_status: values.payment_status || (received <= 0 ? 'unpaid' : received >= total ? 'paid' : 'partially_paid'),
+      shipping_address: values.shipping_address ?? null,
+      tracking_number: values.tracking_number ?? null,
+      admin_notes: values.admin_notes ?? null,
       village: values.village ?? null,
       material: values.material ?? null,
       grade: values.grade ?? null,

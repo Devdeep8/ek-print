@@ -1,0 +1,2 @@
+import { GenericResourceView } from "@/views/AdminCommerce/GenericResourceView";
+export default function AbandonedCartsPage(){return <GenericResourceView resource="abandoned-carts" title="Abandoned Carts" description="Track inactive checkouts and recovery status." fields={[{key:"guestEmail",label:"Guest email"},{key:"guestPhone",label:"Guest phone"},{key:"subtotalPaise",label:"Subtotal (paise)",type:"number"},{key:"status",label:"Status",type:"select",options:["active","recovered","expired"]},{key:"recoverySentAt",label:"Recovery sent at"}]}/>}

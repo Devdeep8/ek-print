@@ -883,6 +883,12 @@ export function DesignEditorView({ slug, requestedVariantId, requestedDesignId, 
   } : null;
 
   if (error) return <EditorMessage title="Editor unavailable" message={error} />;
+  if (product && !editor) {
+    return <EditorMessage
+      title="Online design is not configured"
+      message="This product is missing its print-size setup. Apply the latest admin-backend database migrations, then refresh this page."
+    />;
+  }
   if (!product || !editor || !artboard) return <EditorMessage title="Preparing your design space" message="Loading the product’s print size, bleed, and safe area." loading />;
 
   return (

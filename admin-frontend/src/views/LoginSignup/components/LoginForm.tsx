@@ -1,6 +1,6 @@
 "use client";
 
-// src/pages/LoginSignup/components/LoginForm.tsx
+// src/views/LoginSignup/components/LoginForm.tsx
 import { IconLoader } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { InputControl, PasswordInputControl } from "@/components/form-control";
@@ -15,13 +15,14 @@ export function LoginForm() {
         label="Email"
         name="email"
         type="email"
-        placeholder="admin@boatbooking.com"
+        placeholder="name@ekprint.in"
         autoComplete="email"
         autoFocus
         value={values.email}
         onChange={handleChange("email")}
         error={errors.email}
         disabled={submitting}
+        className="h-10"
       />
 
       <PasswordInputControl
@@ -33,6 +34,7 @@ export function LoginForm() {
         onChange={handleChange("password")}
         error={errors.password}
         disabled={submitting}
+        className="h-10"
       />
 
       {formError && (
@@ -44,9 +46,15 @@ export function LoginForm() {
         </div>
       )}
 
-      <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+      {/* The one brand moment in admin chrome: the press-stamp button
+          (spec §1.3) — offset forest edge that collapses on press. */}
+      <Button
+        type="submit"
+        className="h-10 w-full shadow-press transition-all hover:translate-x-px hover:translate-y-px hover:shadow-none active:translate-x-[2px] active:translate-y-[2px]"
+        disabled={submitting}
+      >
         {submitting && <IconLoader className="animate-spin" />}
-        {submitting ? "Signing in..." : "Sign in"}
+        {submitting ? "Signing in…" : "Sign in"}
       </Button>
     </form>
   );

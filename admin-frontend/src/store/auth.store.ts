@@ -3,13 +3,22 @@
 // src/store/auth.store.ts
 // Framework-free auth store bound to React via useSyncExternalStore.
 // The session itself lives in httpOnly cookies managed by the backend;
-// this store only mirrors the profile in memory (nothing in localStorage).
+// this store only mirrors the profile + effective permission keys in
+// memory (nothing in localStorage).
 import { useEffect, useSyncExternalStore } from "react";
-import { authService, type AdminProfile, type LoginPayload } from "@/services/auth.service";
+import {
+  authService,
+  normalizeProfile,
+  type AdminProfile,
+  type LoginPayload
+} from "@/services/auth.service";
 import { setAuthToken } from "@/services/api.service";
+import { resolvePermissions } from "@/common/permissions";
 
 type AuthState = {
   admin: AdminProfile | null;
+  /** Effective permission keys — drives the sidebar and client-side guards. */
+  permissions: readonly string[];
   authenticated: boolean;
   /** True once the auth status is known (after the /me check on mount). */
   hydrated: boolean;
@@ -17,6 +26,7 @@ type AuthState = {
 
 const INITIAL_STATE: AuthState = {
   admin: null,
+  permissions: [],
   authenticated: false,
   hydrated: false,
 };
@@ -53,14 +63,28 @@ export const authStore = {
 
     authService
       .getProfile()
-      .then((admin) => setState({ admin, authenticated: true, hydrated: true }))
-      .catch(() => setState({ admin: null, authenticated: false, hydrated: true }));
+      .then((payload) => {
+        const { admin, permissions } = normalizeProfile(payload);
+        setState({
+          admin,
+          permissions: resolvePermissions(admin.role, permissions),
+          authenticated: true,
+          hydrated: true
+        });
+      })
+      .catch(() =>
+        setState({ admin: null, permissions: [], authenticated: false, hydrated: true })
+      );
   },
 
   async login(payload: LoginPayload) {
-    const { admin, accessToken } = await authService.login(payload);
+    const { admin, accessToken, permissions } = await authService.login(payload);
     setAuthToken(accessToken);
-    setState({ admin, authenticated: true });
+    setState({
+      admin,
+      permissions: resolvePermissions(admin.role, permissions),
+      authenticated: true
+    });
     return admin;
   },
 
@@ -71,7 +95,7 @@ export const authStore = {
       // Cookie already invalid/expired — reset the local state regardless.
     }
     setAuthToken(null);
-    setState({ admin: null, authenticated: false });
+    setState({ admin: null, permissions: [], authenticated: false });
   },
 };
 

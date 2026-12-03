@@ -22,6 +22,12 @@ export default (sequelize, DataTypes) => {
         notEmpty: true
       }
     },
+    email: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+      validate: { isEmail: true }
+    },
+    address: { type: DataTypes.TEXT, allowNull: true },
     preferred_language: {
       type: DataTypes.ENUM('hi', 'en'),
       allowNull: false,
