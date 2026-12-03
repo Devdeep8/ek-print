@@ -11,7 +11,7 @@ const actor = (context) => ({ actorId: context?.adminId || null, actorType: 'adm
 
 export class AdminListHandler extends BaseHandler {
   async run() {
-    const { resource, modelName, page=1, limit=20, q='', status, isActive } = this.args;
+    const { resource, modelName, page=1, limit=20, q='', status, isActive, channelType } = this.args;
     const Model = modelFor(this.context, modelName);
     if (!Model) throw new AppError(Errors.NOT_FOUND, { traceId: this.traceId });
     const where = {};
@@ -21,6 +21,7 @@ export class AdminListHandler extends BaseHandler {
     }
     if (status) where.status = status;
     if (isActive !== undefined) where.isActive = isActive === 'true' || isActive === true;
+    if (channelType && Model.rawAttributes.channelType) where.channelType = channelType;
     const { rows, count } = await Model.findAndCountAll({
       where, limit: Number(limit), offset: (Number(page)-1)*Number(limit),
       order: [['createdAt','DESC']], transaction: this.t
@@ -49,7 +50,8 @@ export class AdminCreateHandler extends BaseHandler {
       if (typeof payload[key] === 'string') payload[key] = JSON.parse(payload[key] || (key === 'imagesJson' ? '[]' : '{}'));
     }
     if (typeof payload.artworkMethods === 'string') payload.artworkMethods = payload.artworkMethods.split(',').map(value => value.trim()).filter(Boolean);
-    if (payload.name && payload.slug === undefined && ['Category','Product','Banner','ContentPage'].includes(modelName)) payload.slug = slugify(payload.name);
+    if (payload.name && payload.slug === undefined && ['Category','Product','Banner'].includes(modelName)) payload.slug = slugify(payload.name);
+    if (modelName === 'ContentPage' && !payload.slug && payload.title) payload.slug = slugify(payload.title);
     if (modelName === 'ContentPage' && payload.status === 'published' && !payload.publishedAt) payload.publishedAt = new Date();
     const row = await Model.create(payload, { transaction: this.t });
     emitEvent(EVENTS.ENTITY_CREATED, { entity: resource, entityId: row.id, ...actor(this.context), after: row.toJSON() }, this.context);
@@ -71,6 +73,7 @@ export class AdminUpdateHandler extends BaseHandler {
     }
     if (typeof payload.artworkMethods === 'string') payload.artworkMethods = payload.artworkMethods.split(',').map(value => value.trim()).filter(Boolean);
     if (payload.name && payload.slug === undefined) payload.slug = slugify(payload.name);
+    if (modelName === 'ContentPage' && payload.slug === '' && payload.title) payload.slug = slugify(payload.title);
     if (modelName === 'ContentPage' && payload.status === 'published' && !payload.publishedAt) payload.publishedAt = new Date();
     await row.update(payload, { transaction: this.t });
     emitEvent(EVENTS.ENTITY_UPDATED, { entity: resource, entityId: row.id, ...actor(this.context), before, after: row.toJSON() }, this.context);

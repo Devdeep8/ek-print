@@ -115,7 +115,8 @@ Existing tables kept: `users`, `sessions`, `audit_logs`, `admin_users`.
 | `notification_outbox` | channel email/whatsapp, template, toAddress, payloadJson, status queued/sent/failed, sentAt | written by workers |
 | `quote_requests` | reference unique (EKQ-…), name, email, phone, company, gstin, family, productId→ nullable, description, quantity, referenceArtworkId→ nullable, status (new/contacted/quoted/won/lost), quotedAmountPaise nullable, assignedTo nullable | B2B / Bulk Orders / Custom Printing pipeline; customer tracks by reference + phone |
 | `reviews` | productId→, userId→, orderId→, rating 1–5, title, body, imagesJson, isVerifiedPurchase, status (pending/approved/rejected) | creatable only for **delivered** orders of that reviewer; admin moderates |
-| `content_pages` | slug unique, type (policy/faq/about/contact), title, bodyJson (sections), isPublished, updatedAt | footer policies, FAQs, About — admin-editable without deploys |
+| `banners` | placement, title, subtitle, content (sanitized HTML), image URLs, destination, active window, sort order | scheduled admin-managed storefront promotions |
+| `content_pages` | slug unique, title, content (sanitized HTML), draft/published/archived status, SEO metadata, publishedAt | footer-linked public pages managed without deploys |
 | `serviceable_pincodes` | pincode PK, city, state, shippingDays, isCodAvailable | delivery estimate = product lead time + shippingDays |
 
 Money columns: **integer paise everywhere** (never float). Prices stored GST-exclusive; totals computed inclusive by `cartTotals.service` (18% printing services).
@@ -130,6 +131,9 @@ Money columns: **integer paise everywhere** (never float). Prices stored GST-exc
 | PATCH | /users/me | user | updateProfile |
 | GET/POST | /addresses · PATCH/DELETE /addresses/:id | user | addresses services |
 | GET | /categories, /categories/:slug | – | catalog |
+| GET | /banners?placement=home | – | active, scheduled banner content |
+| GET | /pages, /pages/:slug | – | published CMS page listings and sanitized page content |
+| POST | /enquiries | – (rate-limited) | create a customer enquiry for the Admin inbox |
 | GET | /products?category=&family=&q=&minPrice=&maxPrice=&sort=&page= | – | listProducts |
 | GET | /products/:slug | – | getProductBySlug (optionGroups→options→variants→tiers) |
 | GET | /cart | cart token or user | getCart |
@@ -146,7 +150,6 @@ Money columns: **integer paise everywhere** (never float). Prices stored GST-exc
 | POST | /quotes | – | createQuoteRequest (Bulk Orders / Business / Custom Printing) |
 | GET | /quotes/:reference?phone= | – | trackQuoteStatus (customer self-serve) |
 | GET / POST | /products/:slug/reviews | – / user | listProductReviews · createProductReview (delivered orders only) |
-| GET | /content/:slug | – | getContentPage (policies, FAQs, about) |
 | GET | /delivery-estimate?pincode=&productId= | – | estimateDelivery |
 
 ## 6. State machines

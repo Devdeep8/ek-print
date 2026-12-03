@@ -3,12 +3,28 @@
 // src/components/site/SiteFooter.tsx
 // Public storefront footer: forest band with categories, support info and
 // the ONLY language control in the app (small text link, per brand direction).
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n";
 import { CATEGORIES } from "@/lib/catalog.data";
+import { siteContentService, type SiteContentPageSummary } from "@/services/site-content.service";
 
 export function SiteFooter() {
   const { t, lang, setLang } = useLanguage();
+  const [contentPages, setContentPages] = useState<SiteContentPageSummary[]>([]);
+  const [contentPagesError, setContentPagesError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void siteContentService.getPages().then((pages) => {
+      if (active) setContentPages(pages);
+    }).catch((cause: unknown) => {
+      if (active) setContentPagesError(cause instanceof Error ? cause.message : "Unable to load website pages.");
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <footer className="bg-forest text-white">
@@ -41,6 +57,17 @@ export function SiteFooter() {
               <li>{t("footer.linkReturns")}</li>
               <li>{t("footer.linkPrivacy")}</li>
               <li>{t("footer.linkTerms")}</li>
+              <li>
+                <Link href="/contact" className="transition-colors hover:text-white">Contact us</Link>
+              </li>
+              {contentPages.map((page) => (
+                <li key={page.id}>
+                  <Link href={`/pages/${encodeURIComponent(page.slug)}`} className="transition-colors hover:text-white">
+                    {page.title}
+                  </Link>
+                </li>
+              ))}
+              {contentPagesError && <li className="text-xs text-white/50">{contentPagesError}</li>}
             </ul>
           </div>
 

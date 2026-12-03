@@ -10,16 +10,22 @@ export default function BulkOrdersPage() {
         <h1 className="font-display text-3xl font-bold tracking-tight">Bulk Orders & Business Printing</h1>
         <p className="mt-3 text-base leading-relaxed text-muted-foreground">
           Corporate stationery, employee ID cards, custom packaging and recurring
-          print programs — with dedicated business pricing. The quote request
-          form is coming soon; until then, email us at{" "}
+          print programs — with dedicated business pricing. Send us your
+          requirements and quantity and our team will follow up. You can also email{" "}
           <a href="mailto:hello@ekprint.in" className="font-medium text-brand hover:text-brand-dark">
             hello@ekprint.in
           </a>{" "}
           with your requirement and quantity.
         </p>
         <Link
+          href="/contact"
+          className="mt-6 inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/85"
+        >
+          Send an enquiry
+        </Link>
+        <Link
           href="/"
-          className="mt-6 inline-flex h-9 items-center rounded-md border bg-card px-4 text-sm font-medium hover:bg-muted"
+          className="ml-3 mt-6 inline-flex h-9 items-center rounded-md border bg-card px-4 text-sm font-medium hover:bg-muted"
         >
           Back to home
         </Link>

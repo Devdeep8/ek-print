@@ -73,7 +73,8 @@ Secondary (accent) button: `bg-accent (#f58634) text-charcoal` — charcoal text
 
 ```
 (site) — public, server-rendered, cacheable
-  /                          home — client blueprint §3: header, hero, big search + suggestions,
+  /                          home — client blueprint §3: header, hero, admin-managed promotion banners,
+                             big search + suggestions,
                              popular categories, bestsellers, how-it-works, business printing band,
                              why-EK strip, portfolio + reviews, policy footer
   /categories/[slug]         category grid + filters
@@ -81,7 +82,7 @@ Secondary (accent) button: `bg-accent (#f58634) text-charcoal` — charcoal text
   /search                    search results (same grid)
   /track                     public order tracking — order number + phone, no login
   /bulk-orders · /business-solutions   B2B landing pages + QuoteForm (custom quote request)
-  /pages/[slug]              content pages (admin-editable): about, contact, FAQs, shipping,
+  /pages/[slug]              published, admin-editable rich-content pages: about, contact, FAQs, shipping,
                              return & refund, privacy, terms, GST & company info
   /login · /register         auth (login exists)
 (app) — customer area, client-heavy

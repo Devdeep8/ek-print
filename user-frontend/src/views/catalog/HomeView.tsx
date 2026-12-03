@@ -22,6 +22,7 @@ import {
 import {
   catalogService, getMinPricePaise, type Category, type CategoryFamily, type Product,
 } from "@/services/catalog.service";
+import { siteContentService, type SiteBanner } from "@/services/site-content.service";
 
 const BESTSELLER_COUNT = 8;
 const CATEGORY_SKELETON_COUNT = 6;
@@ -56,13 +57,15 @@ type HomeCatalogState = {
   /** null → API unavailable: render the placeholder fallback. */
   categories: Category[] | null;
   bestsellers: Product[] | null;
-};
+  banners: SiteBanner[];
+}
 
 function useHomeCatalog(): HomeCatalogState {
   const [state, setState] = useState<HomeCatalogState>({
     isLoading: true,
     categories: null,
     bestsellers: null,
+    banners: [],
   });
 
   useEffect(() => {
@@ -72,7 +75,8 @@ function useHomeCatalog(): HomeCatalogState {
     void Promise.allSettled([
       catalogService.getCategories(),
       catalogService.listProducts({ sort: "popular", limit: BESTSELLER_COUNT }),
-    ]).then(([categoriesResult, productsResult]) => {
+      siteContentService.getBanners(),
+    ]).then(([categoriesResult, productsResult, bannersResult]) => {
       if (cancelled) return;
       const categories = categoriesResult.status === "fulfilled" ? categoriesResult.value : [];
       const items = productsResult.status === "fulfilled" ? productsResult.value.items : [];
@@ -81,6 +85,7 @@ function useHomeCatalog(): HomeCatalogState {
         // An empty (unseeded) API also falls back — the store stays browsable.
         categories: categories.length > 0 ? categories : null,
         bestsellers: items.length > 0 ? items : null,
+        banners: bannersResult.status === "fulfilled" ? bannersResult.value : [],
       });
     });
 
@@ -235,7 +240,7 @@ function ProductSkeletonCard() {
 
 export function HomeView() {
   const { t, lang } = useLanguage();
-  const { isLoading, categories, bestsellers } = useHomeCatalog();
+  const { isLoading, categories, bestsellers, banners } = useHomeCatalog();
 
   const steps = [
     { icon: MousePointerClick, label: t("home.how.step1") },
@@ -271,6 +276,56 @@ export function HomeView() {
           <HeroSearch />
         </div>
       </section>
+
+      {banners.length > 0 && (
+        <section aria-label="Featured promotions" className="mx-auto grid max-w-7xl gap-4 px-4 py-8 sm:px-6 md:grid-cols-2 lg:grid-cols-3">
+          {banners.map((banner) => {
+            const content = (
+              <>
+                <picture className="relative block aspect-[16/7] overflow-hidden bg-surface">
+                  {banner.mobileImageUrl && (
+                    <source media="(max-width: 640px)" srcSet={banner.mobileImageUrl} />
+                  )}
+                  <Image
+                    src={banner.imageUrl}
+                    alt={banner.title}
+                    fill
+                    sizes="(max-width: 767px) 100vw, 33vw"
+                    className="object-cover"
+                  />
+                </picture>
+                <div className="p-4">
+                  <h2 className="font-display text-lg font-semibold">{banner.title}</h2>
+                  {banner.content ? (
+                    <div className="mt-2 text-sm leading-relaxed text-muted-foreground [&_a]:text-brand [&_a]:underline [&_h2]:font-semibold [&_h3]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mt-2 [&_ul]:list-disc">
+                      <div dangerouslySetInnerHTML={{ __html: banner.content }} />
+                    </div>
+                  ) : banner.subtitle ? (
+                    <div
+                      className="mt-2 text-sm leading-relaxed text-muted-foreground"
+                      dangerouslySetInnerHTML={{ __html: banner.subtitle }}
+                    />
+                  ) : null}
+                </div>
+              </>
+            );
+
+            return banner.linkUrl ? (
+              <Link
+                key={banner.id}
+                href={banner.linkUrl}
+                className="overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-[var(--shadow-card)]"
+              >
+                {content}
+              </Link>
+            ) : (
+              <article key={banner.id} className="overflow-hidden rounded-xl border bg-card">
+                {content}
+              </article>
+            );
+          })}
+        </section>
+      )}
 
       {/* Popular categories */}
       <section id="categories" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-6">
