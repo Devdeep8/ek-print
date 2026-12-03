@@ -10,6 +10,13 @@ import { adminCommerce, type AdminRecord } from "@/services/admin-commerce.servi
 
 export type Field = { key:string; label:string; type?:"text"|"number"|"textarea"|"select"|"checkbox"; options?:string[]; required?:boolean };
 
+function formatCellValue(value: unknown): string {
+  if (value == null) return "—";
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "string" || typeof value === "number") return String(value);
+  return JSON.stringify(value) ?? String(value);
+}
+
 export function GenericResourceView({ resource, title, description, fields }: { resource:string; title:string; description:string; fields:Field[] }) {
   const [items,setItems]=useState<AdminRecord[]>([]); const [loading,setLoading]=useState(true); const [error,setError]=useState<string|null>(null);
   const [q,setQ]=useState(""); const [page,setPage]=useState(1); const [totalPages,setTotalPages]=useState(1);
@@ -18,7 +25,7 @@ export function GenericResourceView({ resource, title, description, fields }: { 
   const load=async()=>{ setLoading(true);setError(null);try{const data=await adminCommerce.list(resource,{q,page,limit:20});setItems(data.items||[]);setTotalPages(data.pagination?.totalPages||1);}catch(e:any){setError(e?.message||"Unable to load records");}finally{setLoading(false);} };
   useEffect(()=>{load();},[resource,page,q]);
   const startCreate=()=>{setEditing(null);setValues(Object.fromEntries(fields.map(f=>[f.key,f.type==="checkbox"?false:""])));setFormError(null);setOpen(true);};
-  const startEdit=(row:AdminRecord)=>{setEditing(row);setValues(Object.fromEntries(fields.map(f=>[f.key,row[f.key] ?? (f.type==="checkbox"?false:"")])));setFormError(null);setOpen(true);};
+  const startEdit=(row:AdminRecord)=>{setEditing(row);setValues(Object.fromEntries(fields.map(f=>{const value=row[f.key];return [f.key,f.type==="textarea"&&value!=null&&typeof value==="object"?JSON.stringify(value,null,2):value ?? (f.type==="checkbox"?false:"")]})));setFormError(null);setOpen(true);};
   const submit=async()=>{setSaving(true);setFormError(null);try{if(editing)await adminCommerce.update(resource,editing.id,values);else await adminCommerce.create(resource,values);setOpen(false);await load();}catch(e:any){setFormError(e?.message||"Unable to save record");}finally{setSaving(false);} };
   const remove=async(row:AdminRecord)=>{if(!confirm(`Delete "${row.name||row.title||row.eventKey||row.id}"?`))return;try{await adminCommerce.remove(resource,row.id);await load();}catch(e:any){setError(e?.message||"Unable to delete record");} };
 
@@ -28,7 +35,7 @@ export function GenericResourceView({ resource, title, description, fields }: { 
     {error&&<div role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</div>}
     <div className="overflow-x-auto rounded-lg border bg-card">
       <table className="w-full text-sm"><thead className="bg-muted text-xs uppercase tracking-wide text-muted-foreground"><tr>{fields.slice(0,5).map(f=><th key={f.key} className="px-4 py-3 text-left">{f.label}</th>)}<th className="px-4 py-3 text-right">Actions</th></tr></thead><tbody>
-        {loading?<tr><td colSpan={7} className="py-10 text-center text-muted-foreground"><IconLoader className="inline animate-spin"/> Loading...</td></tr>:items.length===0?<tr><td colSpan={7} className="py-12 text-center text-muted-foreground">No records found.</td></tr>:items.map(row=><tr key={row.id} className="border-t">{fields.slice(0,5).map(f=><td key={f.key} className="max-w-48 truncate px-4 py-3">{typeof row[f.key]==="boolean"?(row[f.key]?"Yes":"No"):(row[f.key]??"—")}</td>)}<td className="px-4 py-3"><div className="flex justify-end gap-1"><Button size="icon-sm" variant="ghost" onClick={()=>startEdit(row)} aria-label="Edit"><IconPencil/></Button><Button size="icon-sm" variant="ghost" className="text-destructive" onClick={()=>remove(row)} aria-label="Delete"><IconTrash/></Button></div></td></tr>)}
+        {loading?<tr><td colSpan={7} className="py-10 text-center text-muted-foreground"><IconLoader className="inline animate-spin"/> Loading...</td></tr>:items.length===0?<tr><td colSpan={7} className="py-12 text-center text-muted-foreground">No records found.</td></tr>:items.map(row=><tr key={row.id} className="border-t">{fields.slice(0,5).map(f=><td key={f.key} className="max-w-48 truncate px-4 py-3">{formatCellValue(row[f.key])}</td>)}<td className="px-4 py-3"><div className="flex justify-end gap-1"><Button size="icon-sm" variant="ghost" onClick={()=>startEdit(row)} aria-label="Edit"><IconPencil/></Button><Button size="icon-sm" variant="ghost" className="text-destructive" onClick={()=>remove(row)} aria-label="Delete"><IconTrash/></Button></div></td></tr>)}
       </tbody></table>
       <div className="flex items-center justify-end gap-2 border-t px-4 py-3"><Button size="sm" variant="outline" disabled={page<=1} onClick={()=>setPage(page-1)}>Previous</Button><span className="text-xs text-muted-foreground">Page {page} of {totalPages}</span><Button size="sm" variant="outline" disabled={page>=totalPages} onClick={()=>setPage(page+1)}>Next</Button></div>
     </div>

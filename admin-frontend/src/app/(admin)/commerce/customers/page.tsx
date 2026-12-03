@@ -1,2 +1,11 @@
-import { GenericResourceView } from "@/views/AdminCommerce/GenericResourceView";
-export default function CustomersPage(){return <GenericResourceView resource="customers" title="Customers" description="Manage customer contact details and preferences." fields={[{key:"name",label:"Name",required:true},{key:"phone",label:"Phone",required:true},{key:"email",label:"Email"},{key:"address",label:"Address",type:"textarea"},{key:"preferred_language",label:"Language",type:"select",options:["hi","en"]}]}/>}
+import { AppUsers } from "@/views/AppUsers";
+
+export default function CustomersPage() {
+  return (
+    <AppUsers
+      title="Customers"
+      description="Manage customer accounts from the ecommerce app and view their activity."
+      addButtonLabel="New customer"
+    />
+  );
+}

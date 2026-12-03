@@ -23,7 +23,15 @@ import { ApiError } from "@/services/api.service";
 import { AppUserFormDialog } from "@/views/AppUsers/components/AppUserFormDialog";
 import { APP_USER_FILTERS, useAppUserColumns, useAppUsers } from "@/views/AppUsers/hooks/useAppUsers";
 
-export function AppUsers() {
+export function AppUsers({
+  title = "App Users",
+  description = "Create accounts for the user app, activate/deactivate them and view their activity.",
+  addButtonLabel = "New user"
+}: {
+  title?: string;
+  description?: string;
+  addButtonLabel?: string;
+} = {}) {
   const router = useRouter();
   const {
     items: users,
@@ -81,14 +89,12 @@ export function AppUsers() {
     <div className="mx-auto max-w-4xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-semibold">App Users</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Create accounts for the user app, activate/deactivate them and view their activity.
-          </p>
+          <h1 className="font-heading text-2xl font-semibold">{title}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
         </div>
         <Button onClick={openCreate}>
           <IconPlus />
-          New user
+          {addButtonLabel}
         </Button>
       </div>
 
